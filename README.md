@@ -1,558 +1,239 @@
-# Linear & Logistic Regression — Complete End-to-End Guide
+# Linear & Logistic Regression — End-to-End Fundamentals
 
-This project provides a structured, end-to-end implementation of **Linear Regression** and **Logistic Regression** using Scikit-Learn Pipelines.
+![License](https://img.shields.io/badge/license-MIT-green)
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.8-orange)
+![Notebooks](https://img.shields.io/badge/format-Jupyter-F37626)
 
-The goal is not just to run models, but to deeply understand:
-
-- The theory behind each algorithm
-- Proper preprocessing techniques
-- Safe train-test separation
-- Model evaluation metrics
-- Avoiding data leakage
-- Interpreting results correctly
-
-These models form the foundation of Machine Learning. Mastering them makes advanced models much easier to understand.
+> Two clean, fully-reproducible notebooks that build linear and logistic regression the right way — Scikit-Learn `Pipeline`s, leakage-free preprocessing, honest evaluation, and model interpretation — on the seaborn **diamonds** dataset.
 
 ---
 
-# Overview
+## Recruiter TL;DR
 
-This project contains two notebooks:
-
-| Notebook | Task | Target Variable | Model |
-|---|---|---|---|
-| `basic_linear_regression.ipynb` | Regression | `price` (continuous) | `LinearRegression()` |
-| `basic_logistic_regression.ipynb` | Binary Classification | `HighPrice` (0 or 1) | `LogisticRegression(max_iter=2000)` |
-
-Both notebooks demonstrate:
-
-- Clean ML workflow using `Pipeline`
-- Separate preprocessing for numeric and categorical features
-- Proper train-test splitting before any preprocessing is applied
-- Evaluation using metrics appropriate to the task
-- Visualization of performance (both notebooks)
-- Probability-based interpretation of the classifier (logistic regression notebook)
-
-All transformations are handled safely using Scikit-Learn's `Pipeline` and `ColumnTransformer`.
+- **What it is:** a paired set of Jupyter notebooks implementing **linear regression** (predict a diamond's price) and **logistic regression** (predict whether it's above the median price), end-to-end, with production-style preprocessing pipelines.
+- **Hardest problem solved well:** *preventing data leakage* — all preprocessing and even the classification threshold are learned from the **training set only**, enforced structurally through `Pipeline` + `ColumnTransformer` rather than by convention.
+- **Measured results (reproducible, `random_state=42`):** linear R² **0.927** / RMSE **≈ $1,076** after a log-target transform; logistic **97.7%** accuracy, **0.998** ROC-AUC on a 10,788-row hold-out set.
 
 ---
 
-# Setup
+## Overview / Motivation
 
+Linear and logistic regression are the foundation of applied machine learning — and the place where most people quietly pick up bad habits (fitting the scaler on the whole dataset, encoding categories before splitting, reading accuracy off an imbalanced set). This project exists to demonstrate the fundamentals done *correctly*, with the reasoning made explicit at every step, so it doubles as a study reference and a portfolio piece.
+
+It deliberately keeps the model simple and puts the effort where it actually matters in practice: **the preprocessing pipeline, the train/test discipline, and the evaluation.** Those skills transfer directly to more complex models; a linear model with a leaky pipeline does not.
+
+**Who it's for:** anyone learning ML fundamentals, and reviewers who want to see whether a candidate understands *why* the workflow is shaped the way it is — not just how to call `.fit()`.
+
+---
+
+## Features
+
+- **Two parallel notebooks** driven by the same dataset — regression and classification — so the difference in loss, output, and metrics is easy to compare directly.
+- **Leakage-free preprocessing** via `ColumnTransformer` + `Pipeline`: imputation, scaling, and encoding are all fit on training data only and applied to the test set automatically during `.predict()`.
+- **Separate numeric and categorical tracks** — median imputation + standardization for numbers; most-frequent imputation + one-hot encoding (with `drop="first"` and `handle_unknown="ignore"`) for categories.
+- **Training-median classification threshold** — the `HighPrice` label is derived *after* the split from the training median, so the test rows never influence the cutoff.
+- **A principled model improvement, shown with evidence** — a `TransformedTargetRegressor` log-target step that measurably reduces RMSE, motivated by the residual plot.
+- **Interpretation, not just scoring** — coefficient bar charts in both notebooks show which features drive price / push a diamond above the median.
+- **Full evaluation suite** — R², RMSE, and residual diagnostics for regression; accuracy, precision, recall, F1, confusion matrix, ROC-AUC, and log loss for classification.
+- **Self-contained & reproducible** — the dataset ships with seaborn (one line, no download/auth), and the notebooks are committed with their outputs and plots.
+
+---
+
+## Architecture
+
+The core idea is that **preprocessing and the model live inside one `Pipeline` object**, so there is exactly one place where data transformations are defined and no way to accidentally fit them on the test set.
+
+```mermaid
+flowchart LR
+    A[diamonds dataset<br/>53,940 rows] --> B{train_test_split<br/>80 / 20}
+    B --> C[X_train]
+    B --> D[X_test]
+    C --> E[ColumnTransformer]
+    E --> F[Numeric track<br/>SimpleImputer median<br/>then StandardScaler]
+    E --> G[Categorical track<br/>SimpleImputer most_frequent<br/>then OneHotEncoder drop_first]
+    F --> H[Estimator]
+    G --> H
+    H --> I[LinearRegression<br/>or LogisticRegression]
+    D -. transform only .-> I
+    I --> J[Predictions + Evaluation]
 ```
+
+**Why this shape?** The alternative — transforming a dataframe manually and then splitting — is simpler to write but leaks test-set statistics (medians, category vocabularies, scaling parameters) into training. Wrapping everything in a `Pipeline` makes the correct behavior the *default*: `.fit()` touches only training data, `.predict()` re-applies the learned transforms to the test set. The cost is a slightly steeper learning curve around `ColumnTransformer`; the benefit is a workflow that stays correct as it grows.
+
+The two notebooks share this pipeline and differ only in the target and the final estimator:
+
+```mermaid
+flowchart TD
+    P[diamonds: price] --> L[basic_linear_regression.ipynb<br/>LinearRegression --> price in dollars]
+    P --> T[Binarize at TRAINING median<br/>HighPrice = price greater than median]
+    T --> C[basic_logistic_regression.ipynb<br/>LogisticRegression --> above/below median]
+```
+
+---
+
+## Tech Stack
+
+| Library | Version | Purpose |
+|---|---|---|
+| Python | 3.12 | Core language |
+| NumPy | ≥1.24 | Numerical operations |
+| Pandas | ≥2.0 | Data loading & manipulation |
+| seaborn | ≥0.12 | Bundled `diamonds` dataset + plotting |
+| Scikit-Learn | ≥1.3 (developed on 1.8) | Pipelines, preprocessing, models, metrics |
+| Matplotlib | ≥3.7 | Regression diagnostics, confusion matrix, ROC curve |
+| Jupyter | ≥1.0 | Notebook runtime |
+
+Exact pins are in [`requirements.txt`](requirements.txt).
+
+---
+
+## Skills Demonstrated
+
+- **Supervised ML** — regression and binary classification from data prep through evaluation
+- **Data preprocessing pipeline design** — `Pipeline` + `ColumnTransformer` with per-type transformers
+- **Data-leakage prevention** — train-only fitting of imputers, scalers, encoders, *and* the label threshold
+- **Feature engineering & encoding** — median/most-frequent imputation, standardization, one-hot encoding, dummy-trap avoidance
+- **Model evaluation & metric selection** — choosing and interpreting the right metrics per task, not just accuracy
+- **Model interpretation** — reading standardized coefficients and log-odds to explain predictions
+- **Target transformation** — log-target modeling to address heteroscedastic residuals, validated against a baseline
+- **Reproducible analysis** — fixed seeds, self-contained data, committed outputs
+
+---
+
+## Getting Started
+
+**Prerequisites:** Python 3.10+ (developed on 3.12).
+
+```bash
+# 1. Clone
+git clone <your-repo-url>
+cd Basics-of-Linear-and-Logistic-Regression
+
+# 2. Install dependencies
 pip install -r requirements.txt
+
+# 3. Launch Jupyter and open either notebook
+jupyter notebook
 ```
 
-Then open either notebook in Jupyter and **Run All**. That's it — the dataset ships with
-seaborn and is downloaded automatically on first use, so there is no manual data download and
-nothing to configure.
+Then open `basic_linear_regression.ipynb` or `basic_logistic_regression.ipynb` and **Run All**. No dataset download or configuration is needed — the data is fetched by seaborn on first use:
 
 ```python
 import seaborn as sns
-df = sns.load_dataset("diamonds")
+df = sns.load_dataset("diamonds")   # ~54k rows, cached locally after first run
 ```
-
-The committed notebooks already include their outputs (metrics and plots); re-running
-reproduces them exactly (`random_state=42`).
 
 ---
 
-# Dataset: Diamonds
+## Usage
 
-This project uses the **diamonds** dataset that ships with seaborn (originally from the R
-`ggplot2` package). It records the attributes and price of ~54,000 round-cut diamonds.
-
-The target variable is **price** — the price of a diamond in US dollars (continuous).
-
-## Dataset Characteristics
-
-- **53,940 examples**
-- **9 model features** — 6 numeric + 3 categorical (after dropping the `price` target)
-  - Numeric: `carat`, `depth`, `table`, `x`, `y`, `z`
-  - Categorical (quality grades): `cut`, `color`, `clarity`
-- No missing values — so the imputation steps in the pipeline act as a safety net rather than
-  a necessity here (they are kept because a real-world pipeline should always be robust to them)
-
-## Why This Dataset?
-
-- It has both numeric and categorical features, so it needs a real preprocessing pipeline
-  (`ColumnTransformer` routing each type through its own transformer).
-- It has a continuous price target, which can be predicted directly (regression) or thresholded
-  into above/below median (classification) — letting the same data drive both notebooks.
-- It is large enough to give stable metrics and downloads in one line with no authentication,
-  so the notebooks are fully self-contained and reproducible.
-
----
-
-# Using `price` for Logistic Regression
-
-The dataset is naturally a regression problem, where `price` is a continuous target.
-
-Logistic Regression, however, requires a **binary classification target**.
-
-To adapt the data for classification, the logistic regression notebook turns `price` into a
-binary label:
-
-```
-HighPrice = 1  if price > threshold
-HighPrice = 0  if price <= threshold
-```
-
-## The threshold is learned from the training set only
-
-The threshold is the **median price of the training set**, computed *after* the train/test
-split. Computing the median over the full dataset would let the test rows influence the cutoff —
-a subtle form of data leakage. Learning it only from training prices keeps the evaluation honest.
-
-## What This Means
-
-Instead of predicting the exact price, the model answers:
-
-> "Is this diamond priced above the (training) median?"
-
-## Why Use the Median?
-
-- It creates a naturally balanced split between classes (~50% positive, ~50% negative)
-- It avoids bias introduced by extreme outlier prices
-- It makes the threshold intuitive and interpretable
-
----
-
-# Linear Regression
-
-## What is Linear Regression?
-
-Linear Regression is a supervised learning algorithm used to predict **continuous values**.
-
-In this project it predicts `price` — the price of a diamond in US dollars.
-
-It assumes a **linear relationship** between the input features and the target variable, modeled by:
-
-```
-y = β₀ + β₁x₁ + β₂x₂ + ... + βₙxₙ
-```
-
-Where:
-
-- `y` = predicted price
-- `x₁, x₂, ..., xₙ` = input features
-- `β₀` = intercept
-- `β₁, ..., βₙ` = learned coefficients (one per feature)
-
-Each coefficient represents how much the target changes for a one-unit change in the corresponding feature, holding all others constant.
-
-## How the Model Learns — OLS
-
-Linear Regression uses **Ordinary Least Squares (OLS)** to find the best-fitting line by minimizing the **Sum of Squared Errors (SSE)**:
-
-```
-SSE = Σ (y_true - y_predicted)²
-```
-
-Squaring the errors:
-- Prevents positive and negative errors from canceling each other out
-- Penalizes larger errors more heavily than small ones
-
-## Key Assumptions
-
-1. **Linearity** — The relationship between features and target is linear
-2. **Independence** — Observations are independent of each other
-3. **Homoscedasticity** — Residuals have constant variance across all predictions
-4. **No perfect multicollinearity** — Features should not be exact linear combinations of each other
-5. **Normality of residuals** — Important for statistical inference and confidence intervals
-
-## Why Preprocessing Is Critical
-
-Linear Regression is sensitive to:
-
-- **Missing values** — The algorithm cannot handle NaN inputs
-- **Feature scale** — Features on very different scales can distort coefficient magnitudes
-- **Multicollinearity** — Correlated features can make coefficients unstable
-- **Non-numeric features** — Categorical variables must be encoded before the model can use them
-
-## Linear Regression Workflow (Step-by-Step)
-
-1. **Define target and features** — `y_reg = df["price"]`, `X_reg = df.drop(columns=["price"])`
-2. **Identify column types** — Numeric vs. categorical using `select_dtypes`
-3. **Train/test split** — 80% training / 20% testing, `random_state=42` (no stratification for regression)
-4. **Build numeric pipeline** — `SimpleImputer(strategy="median")` → `StandardScaler()`
-5. **Build categorical pipeline** — `SimpleImputer(strategy="most_frequent")` → `OneHotEncoder(drop="first", handle_unknown="ignore")`
-6. **Combine with ColumnTransformer** — Routes each column type to its appropriate pipeline
-7. **Build full pipeline** — `ColumnTransformer` → `LinearRegression()`
-8. **Fit on training data** — `lin_reg_pipeline.fit(X_train, y_train)`
-9. **Predict on test data** — `lin_reg_pipeline.predict(X_test)`
-10. **Evaluate** — R² and RMSE
-11. **Visualize** — Predicted-vs-actual and residual plots
-
-## Linear Regression Evaluation Metrics
-
-### R² (Coefficient of Determination)
-
-Measures the proportion of variance in the target that is explained by the model.
-
-- Range: 0 to 1
-- 1.0 → model explains all variance (perfect fit)
-- 0.0 → model explains none of the variance (no better than predicting the mean)
-
-**Result on this dataset: R² = 0.919**
-
-This means the model explains ~91.9% of the variance in diamond prices.
-
-### RMSE (Root Mean Squared Error)
-
-```
-RMSE = sqrt( (1/n) * Σ (y_true - y_predicted)² )
-```
-
-- Measures average prediction error in the same unit as the target variable (dollars)
-- Lower is better
-- Penalizes large errors more than small ones
-
-**Result on this dataset: RMSE ≈ $1,135**
-
-On average, the model's predicted price is off by roughly $1,100.
-
-### Diagnostic Plots
-
-The notebook also plots:
-- **Predicted vs. Actual** — points hugging the diagonal indicate good predictions.
-- **Residuals vs. Predicted** — a random scatter around 0 supports the homoscedasticity
-  assumption; the characteristic funnel here shows the model errs more on expensive diamonds,
-  which is where a log-price transform would help next.
-
----
-
-# Logistic Regression
-
-## What is Logistic Regression?
-
-Logistic Regression is a supervised learning algorithm used for **binary classification**.
-
-Instead of predicting a continuous value, it predicts the **probability** that an observation belongs to class 1.
-
-In this project it predicts `HighPrice` — whether a diamond's price is above the training median.
-
-## The Sigmoid Function
-
-Logistic Regression passes the linear combination of features through the **sigmoid (logistic) function**:
-
-```
-P(y=1 | X) = 1 / (1 + e^-(β₀ + β₁x₁ + ... + βₙxₙ))
-```
-
-The sigmoid function transforms any real-valued number into a value between 0 and 1, making it suitable for modeling probabilities.
-
-The output is interpreted as:
-- Probability ≥ 0.5 → predicted class **1** (above median)
-- Probability < 0.5 → predicted class **0** (median or below)
-
-## The Log-Odds (Logit) Transformation
-
-Logistic Regression models the **log-odds** of the outcome as a linear function of the features:
-
-```
-log(p / (1 - p)) = β₀ + β₁x₁ + ... + βₙxₙ
-```
-
-This is called the **logit transformation**. It allows the model to stay linear in its parameters while producing probability outputs bounded between 0 and 1.
-
-## How the Model Learns — Log Loss
-
-Logistic Regression does **not** minimize squared error. Instead, it minimizes **Log Loss (Cross-Entropy Loss)**:
-
-```
-Loss = -Σ [ y * log(p) + (1 - y) * log(1 - p) ]
-```
-
-Where:
-- `y` = true label (0 or 1)
-- `p` = predicted probability of class 1
-
-Log loss:
-- Rewards confident and correct predictions
-- Heavily penalizes confident but wrong predictions
-- Is directly optimized during training via gradient descent
-
-## Key Assumptions
-
-1. **Linearity in log-odds** — The relationship between features and the log-odds of the outcome is linear
-2. **Independence** — Observations are independent
-3. **No perfect multicollinearity** — Correlated features can destabilize coefficient estimation
-4. **Large sample size** — Logistic Regression needs sufficient data to estimate stable coefficients
-
-## Why `max_iter=2000`?
-
-`max_iter` caps the number of optimization steps the solver may take to converge. The default
-(`100`) can be too low and trigger a `ConvergenceWarning`, so `max_iter=2000` is set as a safe
-margin that guarantees convergence. (On this dataset the feature space is small and it converges
-comfortably; the higher cap simply future-proofs the pipeline against wider feature sets.)
-
-## Logistic Regression Workflow (Step-by-Step)
-
-1. **Define features** — `X_clf = df.drop(columns=["price"])`; keep continuous `price` aside for thresholding
-2. **Stratified train/test split** — 80/20, `random_state=42`, stratified on a provisional median split to keep class balance
-3. **Create binary target from the training median** — `threshold = price_train.median()`, then `y_train = (price_train > threshold)`, `y_test = (price_test > threshold)` (threshold learned from training data only — no leakage)
-4. **Identify column types** — Numeric vs. categorical using `select_dtypes`
-5. **Build numeric pipeline** — `SimpleImputer(strategy="median")` → `StandardScaler()`
-6. **Build categorical pipeline** — `SimpleImputer(strategy="most_frequent")` → `OneHotEncoder(drop="first", handle_unknown="ignore")`
-7. **Combine with ColumnTransformer** — Routes each column type to its appropriate pipeline
-8. **Build full pipeline** — `ColumnTransformer` → `LogisticRegression(max_iter=2000)`
-9. **Fit on training data** — `log_pipe.fit(X_train, y_train)`
-10. **Predict class labels** — `log_pipe.predict(X_test)`
-11. **Evaluate — Accuracy & Classification Report**
-12. **Evaluate — Confusion Matrix** (plotted with `ConfusionMatrixDisplay`)
-13. **Evaluate — ROC Curve & AUC** (plotted with `matplotlib`)
-14. **Evaluate — Precision, Recall, F1** (computed individually)
-15. **Evaluate — Log Loss**
-
----
-
-# Data Preprocessing
-
-## Why Preprocessing Is Important
-
-Raw data cannot be fed directly into machine learning models:
-
-- Models cannot handle missing values (`NaN`)
-- All features must be numeric; categorical variables must be encoded
-- Feature scaling prevents large-magnitude features from dominating
-- Preprocessing must be learned from training data only — applying it to the full dataset before splitting causes data leakage
-
-## Numeric Pipeline
-
-Applied to all numeric columns (6 features):
-
-1. **`SimpleImputer(strategy="median")`** — Fills missing values with the median. Median is preferred over mean because it is robust to outliers. (Diamonds has no missing values, so this is a safety net.)
-2. **`StandardScaler()`** — Standardizes each feature to have mean = 0 and standard deviation = 1. Required because Linear and Logistic Regression are both sensitive to feature scale.
-
-## Categorical Pipeline
-
-Applied to all categorical columns (3 features: `cut`, `color`, `clarity`):
-
-1. **`SimpleImputer(strategy="most_frequent")`** — Fills missing values with the most frequent category in that column.
-2. **`OneHotEncoder(drop="first", handle_unknown="ignore")`**
-   - Converts each category into a set of binary columns (~17 columns total here)
-   - `drop="first"` drops the first dummy column per feature to avoid multicollinearity (the dummy variable trap)
-   - `handle_unknown="ignore"` encodes unseen categories in the test set as all zeros instead of raising an error
-
-## ColumnTransformer
-
-`ColumnTransformer` applies different pipelines to different column types simultaneously:
+The entire modeling workflow is one `Pipeline`. Fitting and predicting looks like this (from `basic_linear_regression.ipynb`):
 
 ```python
-ColumnTransformer(transformers=[
-    ("num", numeric_pipeline, numeric_features),
-    ("cat", categorical_pipeline, categorical_features)
+numeric_pipeline_reg = Pipeline(steps=[
+    ("imputer", SimpleImputer(strategy="median")),
+    ("scaler", StandardScaler()),
+])
+categorical_pipeline_reg = Pipeline(steps=[
+    ("imputer", SimpleImputer(strategy="most_frequent")),
+    ("onehot", OneHotEncoder(drop="first", handle_unknown="ignore")),
+])
+
+preprocess = ColumnTransformer(transformers=[
+    ("num", numeric_pipeline_reg, numeric_features_reg),
+    ("cat", categorical_pipeline_reg, categorical_features_reg),
 ], remainder="drop")
+
+lin_reg_pipeline = Pipeline(steps=[
+    ("preprocess", preprocess),
+    ("model", LinearRegression()),
+])
+
+lin_reg_pipeline.fit(X_train, y_train)         # learns transforms + model on TRAIN only
+y_pred = lin_reg_pipeline.predict(X_test)       # re-applies the same transforms to TEST
 ```
 
-- Numeric columns → numeric pipeline
-- Categorical columns → categorical pipeline
-- `remainder="drop"` discards any columns not explicitly specified
+The log-target improvement swaps the final estimator without changing anything else:
+
+```python
+lin_reg_log = Pipeline(steps=[
+    ("preprocess", preprocess),
+    ("model", TransformedTargetRegressor(
+        regressor=LinearRegression(), func=np.log1p, inverse_func=np.expm1)),
+])
+```
 
 ---
 
-# Train-Test Split
+## Project Structure
 
-Data is split **before** any preprocessing is applied:
-
-- **80% Training set** — used to fit the model and all preprocessing transformers
-- **20% Test set** — used only for final evaluation
-
-This gives a test set of **10,788 samples** (from 53,940 total).
-
-For **regression** (linear): standard split, no stratification needed.
-
-For **classification** (logistic): **stratified split** ensures both training and test sets maintain the same proportion of class 0 and class 1 labels. The stratification label is a provisional median split used only to balance the split; the actual `HighPrice` label the model learns is derived afterward from the **training** median to avoid leakage.
-
-## Why Split Before Preprocessing?
-
-Fitting preprocessing (e.g., computing the median, learning categories) on the full dataset and then splitting would leak information about the test set into the training process. This inflates performance metrics and creates a model that would perform worse on truly new data.
-
-Using `Pipeline`, the preprocessor is:
-- **Fit** only on `X_train` during `.fit()`
-- **Applied** (transform only) to `X_test` during `.predict()`
-
-This guarantees no data leakage.
+```
+Basics-of-Linear-and-Logistic-Regression/
+├── basic_linear_regression.ipynb     # Regression: predict diamond price (R², RMSE, residuals, coefficients, log-target)
+├── basic_logistic_regression.ipynb   # Classification: predict above/below median (full metric suite + ROC + coefficients)
+├── requirements.txt                  # Pinned dependencies
+├── LICENSE                           # MIT
+├── .gitignore
+└── README.md
+```
 
 ---
 
-# Classification Evaluation Metrics
+## Testing
 
-The logistic regression notebook evaluates the model using several distinct methods:
+There is **no automated test suite** — this is an educational notebook project, not a library. The notebooks are self-verifying in the sense that they are committed *with their executed outputs*, and re-running top-to-bottom reproduces the reported metrics exactly (`random_state=42`). If this grew into a reusable package, the natural next step would be unit tests around an extracted preprocessing/model module.
 
-## 1. Accuracy
+---
 
-```
-Accuracy = Correct Predictions / Total Predictions
-```
+## Deployment
 
-Measures the overall fraction of correct predictions. Reliable when classes are balanced.
+**Not deployed** — and intentionally so. These are analysis notebooks meant to be read and run locally, not a service. There is no API layer, container, or CI pipeline. A realistic extension would be to factor the pipeline into a module and wrap it in a small FastAPI endpoint (`/predict`) with request logging, which is called out in the roadmap below.
 
-**Result: 97.7%**
+---
 
-## 2. Confusion Matrix
+## Impact / Results
 
-Breaks predictions into four categories:
+All numbers below were produced by running the committed notebooks on the diamonds dataset with an 80/20 split (`random_state=42`, **10,788** test samples). They are reproducible, not illustrative.
 
-|  | Predicted 0 | Predicted 1 |
+### Linear Regression — predicting `price`
+
+| Model | R² | RMSE |
 |---|---|---|
-| **Actual 0** | True Negative (TN) = 5284 | False Positive (FP) = 113 |
-| **Actual 1** | False Negative (FN) = 133 | True Positive (TP) = 5258 |
+| Baseline `LinearRegression` | 0.919 | ≈ $1,135 |
+| **+ log-target transform** | **0.927** | **≈ $1,076** |
 
-- **True Positive (TP)**: Correctly predicted as high price
-- **True Negative (TN)**: Correctly predicted as not high price
-- **False Positive (FP)**: Predicted high price but was not (Type I error)
-- **False Negative (FN)**: Predicted not high price but was (Type II error)
+The residual plot on the baseline model fans out for expensive diamonds (heteroscedasticity). Modeling `log(price)` addresses it and cuts RMSE by ~$59 — a small but real, evidence-backed improvement rather than a guess.
 
-The confusion matrix is plotted using `ConfusionMatrixDisplay` from Scikit-Learn.
-
-## 3. Precision
-
-```
-Precision = TP / (TP + FP)
-```
-
-Out of all predicted positives, how many were actually positive?
-
-**Result: 0.979**
-
-## 4. Recall
-
-```
-Recall = TP / (TP + FN)
-```
-
-Out of all actual positives, how many did the model correctly identify?
-
-**Result: 0.975**
-
-## 5. F1 Score
-
-```
-F1 = 2 * (Precision * Recall) / (Precision + Recall)
-```
-
-The harmonic mean of precision and recall. Balances both metrics and is useful when the cost of false positives and false negatives differs.
-
-**Result: 0.977**
-
-## 6. ROC Curve & AUC
-
-The **ROC (Receiver Operating Characteristic) Curve** plots:
-- False Positive Rate (FPR) on the x-axis
-- True Positive Rate (TPR) on the y-axis
-
-...across all possible classification thresholds from 0 to 1.
-
-**AUC (Area Under the Curve)** summarizes the ROC curve as a single number:
-- 1.0 → perfect classifier
-- 0.5 → no better than random guessing
-
-AUC represents the probability that the model ranks a random positive example higher than a random negative example.
-
-**Result: ROC-AUC = 0.998**
-
-The ROC curve is plotted using `matplotlib`.
-
-## 7. Log Loss
-
-```
-Log Loss = -(1/n) * Σ [ y * log(p) + (1 - y) * log(1 - p) ]
-```
-
-Measures how well-calibrated the predicted probabilities are. Lower log loss means the model produces more confident and correct probability estimates.
-
-Logistic Regression directly minimizes log loss during training.
-
-**Result: Log Loss = 0.058**
-
----
-
-# Pipeline Architecture
-
-Using Scikit-Learn `Pipeline` bundles preprocessing and the model into a single object, ensuring:
-
-- No manual transformation of test data
-- No risk of applying the wrong transformation parameters
-- Reproducible, production-ready workflows
-- Prevention of data leakage
-
-**Pipeline Flow:**
-
-```
-Raw Data (X_train / X_test)
-    |
-    v
-ColumnTransformer
-    |--- Numeric columns  --> SimpleImputer(median) --> StandardScaler()
-    |--- Categorical cols --> SimpleImputer(most_frequent) --> OneHotEncoder(drop="first")
-    |
-    v
-Transformed Feature Matrix
-    |
-    v
-Model (LinearRegression / LogisticRegression(max_iter=2000))
-    |
-    v
-Predictions --> Evaluation
-```
-
----
-
-# Results Summary
-
-## Linear Regression
+### Logistic Regression — predicting `HighPrice` (above training median)
 
 | Metric | Value |
 |---|---|
-| R² | 0.919 |
-| RMSE | ~$1,135 |
-
-The model explains ~92% of the variance in diamond prices using a single linear model with no
-feature engineering. The residual plot shows error growing for the most expensive diamonds — the
-natural next step would be modeling `log(price)`.
-
-## Logistic Regression
-
-| Metric | Value |
-|---|---|
-| Accuracy | 97.7% |
+| Accuracy | 0.977 |
 | Precision | 0.979 |
 | Recall | 0.975 |
 | F1 Score | 0.977 |
 | ROC-AUC | 0.998 |
 | Log Loss | 0.058 |
 
-The model classifies whether a diamond is above or below the median price with 97.7% accuracy.
-The near-symmetric confusion matrix (5258 TP, 5284 TN, 113 FP, 133 FN) shows it performs equally
-well on both classes, and the ROC-AUC of 0.998 indicates near-perfect class separation.
+Confusion matrix (test set): **TN 5284 · FP 113 · FN 133 · TP 5258** — near-symmetric, so the model performs equally well on both classes, consistent with the balanced median split.
 
 ---
 
-# Key Takeaways
+## Roadmap / Future Work
 
-- **Linear Regression** predicts continuous values; optimizes by minimizing Sum of Squared Errors
-- **Logistic Regression** predicts probabilities for binary classification; optimizes by minimizing Log Loss
-- Always split data **before** fitting any preprocessor — the Pipeline enforces this automatically
-- Derive classification thresholds from **training data only** to avoid leaking the test set
-- Use **stratified splits** for classification to preserve class balance in both sets
-- Evaluate regression with R² and RMSE (plus residual plots); evaluate classification with multiple metrics — accuracy alone is not enough
-- Strong preprocessing fundamentals transfer directly to more complex models
+- **`log(price)` for the primary regression narrative** — currently shown as an add-on comparison; could become the headline model.
+- **Regularization comparison** — Ridge / Lasso vs. plain OLS, to introduce the bias-variance tradeoff.
+- **Cross-validation** — replace the single split with `cross_val_score` for more stable metric estimates.
+- **Extract a reusable module + tests** — move the pipeline out of the notebook so it can be unit-tested and imported.
+- **Serving layer** — a minimal FastAPI `/predict` endpoint with request logging to demonstrate the training-to-serving handoff.
 
 ---
 
-# Tech Stack
+## License
 
-| Library | Purpose |
-|---|---|
-| Python | Core language |
-| NumPy | Numerical operations, array handling |
-| Pandas | Data loading and manipulation |
-| seaborn | Bundled `diamonds` dataset + visualization |
-| Scikit-Learn | Preprocessing, pipelines, models, evaluation metrics |
-| Matplotlib | Visualization (regression diagnostics, confusion matrix, ROC curve) |
+Released under the [MIT License](LICENSE).
 
 ---
 
-Strong fundamentals → Strong ML engineers.
+*Strong fundamentals → strong ML engineers.*
