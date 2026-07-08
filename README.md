@@ -21,7 +21,7 @@ This project contains two notebooks:
 
 | Notebook | Task | Target Variable | Model |
 |---|---|---|---|
-| `basic_linear_regression.ipynb` | Regression | `SalePrice` (continuous) | `LinearRegression()` |
+| `basic_linear_regression.ipynb` | Regression | `price` (continuous) | `LinearRegression()` |
 | `basic_logistic_regression.ipynb` | Binary Classification | `HighPrice` (0 or 1) | `LogisticRegression(max_iter=2000)` |
 
 Both notebooks demonstrate:
@@ -30,8 +30,8 @@ Both notebooks demonstrate:
 - Separate preprocessing for numeric and categorical features
 - Proper train-test splitting before any preprocessing is applied
 - Evaluation using metrics appropriate to the task
-- Visualization of performance (logistic regression notebook)
-- Probability-based interpretation of classifiers (logistic regression notebook)
+- Visualization of performance (both notebooks)
+- Probability-based interpretation of the classifier (logistic regression notebook)
 
 All transformations are handled safely using Scikit-Learn's `Pipeline` and `ColumnTransformer`.
 
@@ -39,79 +39,76 @@ All transformations are handled safely using Scikit-Learn's `Pipeline` and `Colu
 
 # Setup
 
-1. **Install dependencies:**
-   ```
-   pip install -r requirements.txt
-   ```
-2. **Get the data:** download `train.csv` from the [Kaggle competition](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques) and place it at `data/train.csv` next to the notebooks. (The dataset is not committed — it is covered by Kaggle's competition rules.)
-3. **Run:** open either notebook in Jupyter and run all cells top to bottom.
+```
+pip install -r requirements.txt
+```
 
-> Running on Google Colab instead? Each notebook's data-loading cell has the two commented `drive.mount` lines — uncomment them and point `data_path` at your Drive location.
+Then open either notebook in Jupyter and **Run All**. That's it — the dataset ships with
+seaborn and is downloaded automatically on first use, so there is no manual data download and
+nothing to configure.
 
-> **Reproducing the numbers:** the notebooks are committed without cell outputs. Run all cells to regenerate the metrics and plots. Exact values may vary by a hair from those quoted below depending on your Scikit-Learn version.
+```python
+import seaborn as sns
+df = sns.load_dataset("diamonds")
+```
+
+The committed notebooks already include their outputs (metrics and plots); re-running
+reproduces them exactly (`random_state=42`).
 
 ---
 
-# Dataset: House Prices – Advanced Regression Techniques
+# Dataset: Diamonds
 
-This project uses the **House Prices – Advanced Regression Techniques** dataset from Kaggle.
+This project uses the **diamonds** dataset that ships with seaborn (originally from the R
+`ggplot2` package). It records the attributes and price of ~54,000 round-cut diamonds.
 
-Dataset link:
-https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques
-
-The dataset contains residential home sales data from Ames, Iowa. It is designed to challenge participants to predict house sale prices using a wide range of explanatory variables.
-
-The original target variable is: **SalePrice** — the final sale price of the house (continuous variable).
+The target variable is **price** — the price of a diamond in US dollars (continuous).
 
 ## Dataset Characteristics
 
-- **1,460 training examples**
-- **~79 model features** (36 numeric + ~43 categorical, after dropping the target `SalePrice` and the non-predictive `Id` column)
-- Mix of:
-  - Numerical variables (e.g., `LotArea`, `YearBuilt`, `GrLivArea`, `GarageArea`)
-  - Categorical variables (e.g., `Neighborhood`, `HouseStyle`, `ExterQual`, `Foundation`)
-- Contains missing values throughout — requires imputation before modeling
-- Requires encoding of categorical variables before modeling
+- **53,940 examples**
+- **9 model features** — 6 numeric + 3 categorical (after dropping the `price` target)
+  - Numeric: `carat`, `depth`, `table`, `x`, `y`, `z`
+  - Categorical (quality grades): `cut`, `color`, `clarity`
+- No missing values — so the imputation steps in the pipeline act as a safety net rather than
+  a necessity here (they are kept because a real-world pipeline should always be robust to them)
 
 ## Why This Dataset?
 
-This dataset is ideal for learning because it:
-
-- Includes both numeric and categorical features, requiring a real preprocessing pipeline
-- Has missing values that must be handled thoughtfully (different strategies for different column types)
-- Can be used for both regression (predicting `SalePrice`) and classification (e.g., above/below median)
-- Is widely used in ML education and competitions, making it easy to compare results
+- It has both numeric and categorical features, so it needs a real preprocessing pipeline
+  (`ColumnTransformer` routing each type through its own transformer).
+- It has a continuous price target, which can be predicted directly (regression) or thresholded
+  into above/below median (classification) — letting the same data drive both notebooks.
+- It is large enough to give stable metrics and downloads in one line with no authentication,
+  so the notebooks are fully self-contained and reproducible.
 
 ---
 
-# Using SalePrice for Logistic Regression
+# Using `price` for Logistic Regression
 
-The original dataset is designed for regression, where `SalePrice` is a continuous target.
+The dataset is naturally a regression problem, where `price` is a continuous target.
 
-However, Logistic Regression requires a **binary classification target**.
+Logistic Regression, however, requires a **binary classification target**.
 
-To adapt the dataset for classification, the logistic regression notebook transforms `SalePrice` into a binary label:
-
-## Step 1 — Compute the Median Sale Price
-
-The median value of `SalePrice` is computed from the **training set only** (after the train/test split) and used as the threshold to split houses into two groups. Computing it on the full dataset would let the test rows influence the cutoff — a subtle form of data leakage — so the threshold is learned only from training prices.
-
-## Step 2 — Create a Binary Target Variable
-
-A new column is created:
+To adapt the data for classification, the logistic regression notebook turns `price` into a
+binary label:
 
 ```
-HighPrice = 1  if SalePrice > median
-HighPrice = 0  if SalePrice <= median
+HighPrice = 1  if price > threshold
+HighPrice = 0  if price <= threshold
 ```
 
-This converts the continuous regression problem into a binary classification problem.
+## The threshold is learned from the training set only
+
+The threshold is the **median price of the training set**, computed *after* the train/test
+split. Computing the median over the full dataset would let the test rows influence the cutoff —
+a subtle form of data leakage. Learning it only from training prices keeps the evaluation honest.
 
 ## What This Means
 
-Instead of predicting the exact sale price, the model answers:
+Instead of predicting the exact price, the model answers:
 
-> "Is this house priced above the median?"
+> "Is this diamond priced above the (training) median?"
 
 ## Why Use the Median?
 
@@ -127,7 +124,7 @@ Instead of predicting the exact sale price, the model answers:
 
 Linear Regression is a supervised learning algorithm used to predict **continuous values**.
 
-In this project it predicts `SalePrice` — the final sale price of a house in dollars.
+In this project it predicts `price` — the price of a diamond in US dollars.
 
 It assumes a **linear relationship** between the input features and the target variable, modeled by:
 
@@ -137,7 +134,7 @@ y = β₀ + β₁x₁ + β₂x₂ + ... + βₙxₙ
 
 Where:
 
-- `y` = predicted house price
+- `y` = predicted price
 - `x₁, x₂, ..., xₙ` = input features
 - `β₀` = intercept
 - `β₁, ..., βₙ` = learned coefficients (one per feature)
@@ -175,7 +172,7 @@ Linear Regression is sensitive to:
 
 ## Linear Regression Workflow (Step-by-Step)
 
-1. **Define target and features** — `y_reg = df["SalePrice"]`, `X_reg = df.drop(columns=["SalePrice", "Id"])` (`Id` is a row identifier with no predictive value)
+1. **Define target and features** — `y_reg = df["price"]`, `X_reg = df.drop(columns=["price"])`
 2. **Identify column types** — Numeric vs. categorical using `select_dtypes`
 3. **Train/test split** — 80% training / 20% testing, `random_state=42` (no stratification for regression)
 4. **Build numeric pipeline** — `SimpleImputer(strategy="median")` → `StandardScaler()`
@@ -185,6 +182,7 @@ Linear Regression is sensitive to:
 8. **Fit on training data** — `lin_reg_pipeline.fit(X_train, y_train)`
 9. **Predict on test data** — `lin_reg_pipeline.predict(X_test)`
 10. **Evaluate** — R² and RMSE
+11. **Visualize** — Predicted-vs-actual and residual plots
 
 ## Linear Regression Evaluation Metrics
 
@@ -196,9 +194,9 @@ Measures the proportion of variance in the target that is explained by the model
 - 1.0 → model explains all variance (perfect fit)
 - 0.0 → model explains none of the variance (no better than predicting the mean)
 
-**Result on this dataset: R² = 0.686**
+**Result on this dataset: R² = 0.919**
 
-This means the model explains ~68.6% of the variance in house sale prices.
+This means the model explains ~91.9% of the variance in diamond prices.
 
 ### RMSE (Root Mean Squared Error)
 
@@ -210,9 +208,17 @@ RMSE = sqrt( (1/n) * Σ (y_true - y_predicted)² )
 - Lower is better
 - Penalizes large errors more than small ones
 
-**Result on this dataset: RMSE = $49,047**
+**Result on this dataset: RMSE ≈ $1,135**
 
-On average, the model's predicted sale price is off by approximately $49,047.
+On average, the model's predicted price is off by roughly $1,100.
+
+### Diagnostic Plots
+
+The notebook also plots:
+- **Predicted vs. Actual** — points hugging the diagonal indicate good predictions.
+- **Residuals vs. Predicted** — a random scatter around 0 supports the homoscedasticity
+  assumption; the characteristic funnel here shows the model errs more on expensive diamonds,
+  which is where a log-price transform would help next.
 
 ---
 
@@ -224,7 +230,7 @@ Logistic Regression is a supervised learning algorithm used for **binary classif
 
 Instead of predicting a continuous value, it predicts the **probability** that an observation belongs to class 1.
 
-In this project it predicts `HighPrice` — whether a house's sale price is above the median.
+In this project it predicts `HighPrice` — whether a diamond's price is above the training median.
 
 ## The Sigmoid Function
 
@@ -276,11 +282,14 @@ Log loss:
 
 ## Why `max_iter=2000`?
 
-The default `max_iter=100` is often insufficient for datasets with many features. With ~80 features and a large one-hot encoded feature space, the solver requires more iterations to converge. Setting `max_iter=2000` ensures convergence without triggering a `ConvergenceWarning`.
+`max_iter` caps the number of optimization steps the solver may take to converge. The default
+(`100`) can be too low and trigger a `ConvergenceWarning`, so `max_iter=2000` is set as a safe
+margin that guarantees convergence. (On this dataset the feature space is small and it converges
+comfortably; the higher cap simply future-proofs the pipeline against wider feature sets.)
 
 ## Logistic Regression Workflow (Step-by-Step)
 
-1. **Define features** — `X_clf = df.drop(columns=["SalePrice", "Id"])`; keep continuous `SalePrice` aside for thresholding
+1. **Define features** — `X_clf = df.drop(columns=["price"])`; keep continuous `price` aside for thresholding
 2. **Stratified train/test split** — 80/20, `random_state=42`, stratified on a provisional median split to keep class balance
 3. **Create binary target from the training median** — `threshold = price_train.median()`, then `y_train = (price_train > threshold)`, `y_test = (price_test > threshold)` (threshold learned from training data only — no leakage)
 4. **Identify column types** — Numeric vs. categorical using `select_dtypes`
@@ -311,18 +320,18 @@ Raw data cannot be fed directly into machine learning models:
 
 ## Numeric Pipeline
 
-Applied to all numeric columns (36 features):
+Applied to all numeric columns (6 features):
 
-1. **`SimpleImputer(strategy="median")`** — Fills missing values with the median. Median is preferred over mean because it is robust to outliers.
+1. **`SimpleImputer(strategy="median")`** — Fills missing values with the median. Median is preferred over mean because it is robust to outliers. (Diamonds has no missing values, so this is a safety net.)
 2. **`StandardScaler()`** — Standardizes each feature to have mean = 0 and standard deviation = 1. Required because Linear and Logistic Regression are both sensitive to feature scale.
 
 ## Categorical Pipeline
 
-Applied to all categorical (object-type) columns (~43 features):
+Applied to all categorical columns (3 features: `cut`, `color`, `clarity`):
 
 1. **`SimpleImputer(strategy="most_frequent")`** — Fills missing values with the most frequent category in that column.
 2. **`OneHotEncoder(drop="first", handle_unknown="ignore")`**
-   - Converts each category into a set of binary columns
+   - Converts each category into a set of binary columns (~17 columns total here)
    - `drop="first"` drops the first dummy column per feature to avoid multicollinearity (the dummy variable trap)
    - `handle_unknown="ignore"` encodes unseen categories in the test set as all zeros instead of raising an error
 
@@ -350,7 +359,7 @@ Data is split **before** any preprocessing is applied:
 - **80% Training set** — used to fit the model and all preprocessing transformers
 - **20% Test set** — used only for final evaluation
 
-This gives a test set of **292 samples** (from 1,460 total).
+This gives a test set of **10,788 samples** (from 53,940 total).
 
 For **regression** (linear): standard split, no stratification needed.
 
@@ -370,7 +379,7 @@ This guarantees no data leakage.
 
 # Classification Evaluation Metrics
 
-The logistic regression notebook evaluates the model using six distinct methods:
+The logistic regression notebook evaluates the model using several distinct methods:
 
 ## 1. Accuracy
 
@@ -380,7 +389,7 @@ Accuracy = Correct Predictions / Total Predictions
 
 Measures the overall fraction of correct predictions. Reliable when classes are balanced.
 
-**Result: 90.4%**
+**Result: 97.7%**
 
 ## 2. Confusion Matrix
 
@@ -388,8 +397,8 @@ Breaks predictions into four categories:
 
 |  | Predicted 0 | Predicted 1 |
 |---|---|---|
-| **Actual 0** | True Negative (TN) = 132 | False Positive (FP) = 14 |
-| **Actual 1** | False Negative (FN) = 14 | True Positive (TP) = 132 |
+| **Actual 0** | True Negative (TN) = 5284 | False Positive (FP) = 113 |
+| **Actual 1** | False Negative (FN) = 133 | True Positive (TP) = 5258 |
 
 - **True Positive (TP)**: Correctly predicted as high price
 - **True Negative (TN)**: Correctly predicted as not high price
@@ -406,7 +415,7 @@ Precision = TP / (TP + FP)
 
 Out of all predicted positives, how many were actually positive?
 
-**Result: 0.904**
+**Result: 0.979**
 
 ## 4. Recall
 
@@ -416,7 +425,7 @@ Recall = TP / (TP + FN)
 
 Out of all actual positives, how many did the model correctly identify?
 
-**Result: 0.904**
+**Result: 0.975**
 
 ## 5. F1 Score
 
@@ -426,7 +435,7 @@ F1 = 2 * (Precision * Recall) / (Precision + Recall)
 
 The harmonic mean of precision and recall. Balances both metrics and is useful when the cost of false positives and false negatives differs.
 
-**Result: 0.904**
+**Result: 0.977**
 
 ## 6. ROC Curve & AUC
 
@@ -442,7 +451,7 @@ The **ROC (Receiver Operating Characteristic) Curve** plots:
 
 AUC represents the probability that the model ranks a random positive example higher than a random negative example.
 
-**Result: ROC-AUC = 0.972**
+**Result: ROC-AUC = 0.998**
 
 The ROC curve is plotted using `matplotlib`.
 
@@ -456,7 +465,7 @@ Measures how well-calibrated the predicted probabilities are. Lower log loss mea
 
 Logistic Regression directly minimizes log loss during training.
 
-**Result: Log Loss = 0.229**
+**Result: Log Loss = 0.058**
 
 ---
 
@@ -497,23 +506,27 @@ Predictions --> Evaluation
 
 | Metric | Value |
 |---|---|
-| R² | 0.686 |
-| RMSE | $49,047 |
+| R² | 0.919 |
+| RMSE | ~$1,135 |
 
-The model explains ~69% of the variance in sale prices. The average prediction error is approximately $49,000, which is meaningful on a dataset where prices range widely. This is a solid baseline for a single linear model with no feature engineering.
+The model explains ~92% of the variance in diamond prices using a single linear model with no
+feature engineering. The residual plot shows error growing for the most expensive diamonds — the
+natural next step would be modeling `log(price)`.
 
 ## Logistic Regression
 
 | Metric | Value |
 |---|---|
-| Accuracy | 90.4% |
-| Precision | 0.904 |
-| Recall | 0.904 |
-| F1 Score | 0.904 |
-| ROC-AUC | 0.972 |
-| Log Loss | 0.229 |
+| Accuracy | 97.7% |
+| Precision | 0.979 |
+| Recall | 0.975 |
+| F1 Score | 0.977 |
+| ROC-AUC | 0.998 |
+| Log Loss | 0.058 |
 
-The model correctly classifies 90.4% of houses as above or below median price. The symmetric confusion matrix (132 TP, 132 TN, 14 FP, 14 FN) shows the model performs equally well on both classes. The ROC-AUC of 0.972 indicates strong class separation ability.
+The model classifies whether a diamond is above or below the median price with 97.7% accuracy.
+The near-symmetric confusion matrix (5258 TP, 5284 TN, 113 FP, 133 FN) shows it performs equally
+well on both classes, and the ROC-AUC of 0.998 indicates near-perfect class separation.
 
 ---
 
@@ -522,10 +535,9 @@ The model correctly classifies 90.4% of houses as above or below median price. T
 - **Linear Regression** predicts continuous values; optimizes by minimizing Sum of Squared Errors
 - **Logistic Regression** predicts probabilities for binary classification; optimizes by minimizing Log Loss
 - Always split data **before** fitting any preprocessor — the Pipeline enforces this automatically
+- Derive classification thresholds from **training data only** to avoid leaking the test set
 - Use **stratified splits** for classification to preserve class balance in both sets
-- Use `max_iter=2000` for Logistic Regression when the feature space is large
-- Evaluate regression with R² and RMSE; evaluate classification with multiple metrics — accuracy alone is not enough
-- Matplotlib is used in the logistic regression notebook to visualize the confusion matrix and ROC curve; the linear regression notebook reports metrics numerically only
+- Evaluate regression with R² and RMSE (plus residual plots); evaluate classification with multiple metrics — accuracy alone is not enough
 - Strong preprocessing fundamentals transfer directly to more complex models
 
 ---
@@ -537,8 +549,9 @@ The model correctly classifies 90.4% of houses as above or below median price. T
 | Python | Core language |
 | NumPy | Numerical operations, array handling |
 | Pandas | Data loading and manipulation |
+| seaborn | Bundled `diamonds` dataset + visualization |
 | Scikit-Learn | Preprocessing, pipelines, models, evaluation metrics |
-| Matplotlib | Visualization (confusion matrix, ROC curve) — logistic regression notebook only |
+| Matplotlib | Visualization (regression diagnostics, confusion matrix, ROC curve) |
 
 ---
 
