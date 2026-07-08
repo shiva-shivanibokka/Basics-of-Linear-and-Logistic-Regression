@@ -37,6 +37,21 @@ All transformations are handled safely using Scikit-Learn's `Pipeline` and `Colu
 
 ---
 
+# Setup
+
+1. **Install dependencies:**
+   ```
+   pip install -r requirements.txt
+   ```
+2. **Get the data:** download `train.csv` from the [Kaggle competition](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques) and place it at `data/train.csv` next to the notebooks. (The dataset is not committed — it is covered by Kaggle's competition rules.)
+3. **Run:** open either notebook in Jupyter and run all cells top to bottom.
+
+> Running on Google Colab instead? Each notebook's data-loading cell has the two commented `drive.mount` lines — uncomment them and point `data_path` at your Drive location.
+
+> **Reproducing the numbers:** the notebooks are committed without cell outputs. Run all cells to regenerate the metrics and plots. Exact values may vary by a hair from those quoted below depending on your Scikit-Learn version.
+
+---
+
 # Dataset: House Prices – Advanced Regression Techniques
 
 This project uses the **House Prices – Advanced Regression Techniques** dataset from Kaggle.
@@ -51,7 +66,7 @@ The original target variable is: **SalePrice** — the final sale price of the h
 ## Dataset Characteristics
 
 - **1,460 training examples**
-- **~80 features** (37 numeric + ~43 categorical, before removing the target)
+- **~79 model features** (36 numeric + ~43 categorical, after dropping the target `SalePrice` and the non-predictive `Id` column)
 - Mix of:
   - Numerical variables (e.g., `LotArea`, `YearBuilt`, `GrLivArea`, `GarageArea`)
   - Categorical variables (e.g., `Neighborhood`, `HouseStyle`, `ExterQual`, `Foundation`)
@@ -79,7 +94,7 @@ To adapt the dataset for classification, the logistic regression notebook transf
 
 ## Step 1 — Compute the Median Sale Price
 
-The median value of `SalePrice` is computed across the full dataset. The median acts as a threshold to split houses into two groups.
+The median value of `SalePrice` is computed from the **training set only** (after the train/test split) and used as the threshold to split houses into two groups. Computing it on the full dataset would let the test rows influence the cutoff — a subtle form of data leakage — so the threshold is learned only from training prices.
 
 ## Step 2 — Create a Binary Target Variable
 
@@ -160,7 +175,7 @@ Linear Regression is sensitive to:
 
 ## Linear Regression Workflow (Step-by-Step)
 
-1. **Define target and features** — `y_reg = df["SalePrice"]`, `X_reg = df.drop(columns=["SalePrice"])`
+1. **Define target and features** — `y_reg = df["SalePrice"]`, `X_reg = df.drop(columns=["SalePrice", "Id"])` (`Id` is a row identifier with no predictive value)
 2. **Identify column types** — Numeric vs. categorical using `select_dtypes`
 3. **Train/test split** — 80% training / 20% testing, `random_state=42` (no stratification for regression)
 4. **Build numeric pipeline** — `SimpleImputer(strategy="median")` → `StandardScaler()`
@@ -265,10 +280,10 @@ The default `max_iter=100` is often insufficient for datasets with many features
 
 ## Logistic Regression Workflow (Step-by-Step)
 
-1. **Create binary target** — `df["HighPrice"] = (df["SalePrice"] > df["SalePrice"].median()).astype(int)`
-2. **Define features** — Drop both `SalePrice` and `HighPrice` from features
-3. **Identify column types** — Numeric vs. categorical using `select_dtypes`
-4. **Stratified train/test split** — 80/20, `random_state=42`, `stratify=y_clf` (preserves class balance)
+1. **Define features** — `X_clf = df.drop(columns=["SalePrice", "Id"])`; keep continuous `SalePrice` aside for thresholding
+2. **Stratified train/test split** — 80/20, `random_state=42`, stratified on a provisional median split to keep class balance
+3. **Create binary target from the training median** — `threshold = price_train.median()`, then `y_train = (price_train > threshold)`, `y_test = (price_test > threshold)` (threshold learned from training data only — no leakage)
+4. **Identify column types** — Numeric vs. categorical using `select_dtypes`
 5. **Build numeric pipeline** — `SimpleImputer(strategy="median")` → `StandardScaler()`
 6. **Build categorical pipeline** — `SimpleImputer(strategy="most_frequent")` → `OneHotEncoder(drop="first", handle_unknown="ignore")`
 7. **Combine with ColumnTransformer** — Routes each column type to its appropriate pipeline
@@ -296,7 +311,7 @@ Raw data cannot be fed directly into machine learning models:
 
 ## Numeric Pipeline
 
-Applied to all numeric columns (37 features):
+Applied to all numeric columns (36 features):
 
 1. **`SimpleImputer(strategy="median")`** — Fills missing values with the median. Median is preferred over mean because it is robust to outliers.
 2. **`StandardScaler()`** — Standardizes each feature to have mean = 0 and standard deviation = 1. Required because Linear and Logistic Regression are both sensitive to feature scale.
@@ -339,7 +354,7 @@ This gives a test set of **292 samples** (from 1,460 total).
 
 For **regression** (linear): standard split, no stratification needed.
 
-For **classification** (logistic): **stratified split** (`stratify=y_clf`) ensures both training and test sets maintain the same proportion of class 0 and class 1 labels.
+For **classification** (logistic): **stratified split** ensures both training and test sets maintain the same proportion of class 0 and class 1 labels. The stratification label is a provisional median split used only to balance the split; the actual `HighPrice` label the model learns is derived afterward from the **training** median to avoid leakage.
 
 ## Why Split Before Preprocessing?
 
