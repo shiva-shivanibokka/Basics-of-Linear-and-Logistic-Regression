@@ -3,7 +3,12 @@
 # Pinned, not floored. An unpinned lint tool installs whatever released this
 # morning and inherits its new default rules, so a commit that touches nothing
 # can turn CI red.
+#
+# The pin has to match what you actually run locally, or it fails the other
+# way: a stale pin flagged UP038 in CI while the newer local ruff — which
+# removed that rule — reported the same files clean. Keep this at the version
+# on the development machine, and bump both together.
 pytest==8.3.4
-ruff==0.9.2
+ruff==0.16.3
 nbconvert==7.16.5
 ipykernel==6.29.5

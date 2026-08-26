@@ -9,7 +9,7 @@
 
 > Two fully-reproducible notebooks that build linear and logistic regression the right way — leakage-free `Pipeline`s, honest evaluation, real interpretation — on the seaborn **diamonds** dataset, paired with an interactive playground that runs both fitted models **in the browser**.
 
-**🔗 Live demo: [basics-of-linear-and-logistic-regression.vercel.app](https://basics-of-linear-and-logistic-regression.vercel.app)**
+**🔗 Live demo: [basics-of-linear-and-logistic-regression-shiv-a.vercel.app](https://basics-of-linear-and-logistic-regression-shiv-a.vercel.app)**
 
 ---
 
@@ -279,7 +279,7 @@ CI additionally lints (ruff, pinned), executes both notebooks, checks that no ce
 
 ## Deployment
 
-**Deployed on Vercel**, git-connected: [basics-of-linear-and-logistic-regression.vercel.app](https://basics-of-linear-and-logistic-regression.vercel.app)
+**Deployed on Vercel**, git-connected: [basics-of-linear-and-logistic-regression-shiv-a.vercel.app](https://basics-of-linear-and-logistic-regression-shiv-a.vercel.app)
 
 The site is fully static. Both models run client-side from exported coefficients, so there is no API to host, no cold start, and nothing that stops working when a free tier lapses. Pushing to `main` redeploys.
 

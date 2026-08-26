@@ -155,7 +155,7 @@ class TestStructuralClaims:
 
     def test_the_demo_link_is_not_a_placeholder(self, readme):
         assert "<your-repo-url>" not in readme
-        assert readme.count("basics-of-linear-and-logistic-regression.vercel.app") >= 2
+        assert readme.count("basics-of-linear-and-logistic-regression-shiv-a.vercel.app") >= 2
 
     def test_the_byline_is_present(self, readme):
         assert "Built by Shivani Bokka" in readme
