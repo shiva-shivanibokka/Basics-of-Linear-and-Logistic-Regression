@@ -365,11 +365,26 @@ def build_charts(fit):
 
     proba = fit["classifier"].predict_proba(fit["C_test"])[:, 1]
     c_test = fit["c_test"].to_numpy()
+    # Resampled onto a fixed grid rather than thinned by index.
+    #
+    # `roc_curve` returns one vertex per distinct probability, and how many
+    # distinct probabilities exist depends on the last few bits of the fit — a
+    # Linux runner produced 226 where Windows produced 224. Thinning by index
+    # then makes the artifact's *length* platform-dependent, which is a real
+    # structural difference rather than rounding, so the staleness check
+    # correctly rejected it. Interpolating onto a fixed false-positive grid
+    # gives the same curve, the same length, everywhere.
+    # The grid is deliberately uneven. At AUC 0.998 the whole shape of the
+    # curve is in the first few percent of false-positive rate, where it climbs
+    # almost vertically; sampling evenly would spend 95% of the points drawing
+    # a flat line along the top and render the interesting corner as a right
+    # angle.
     fpr, tpr, _ = roc_curve(c_test, proba)
-    step = max(1, len(fpr) // ROC_POINTS)
-    roc = [[float(fpr[i]), float(tpr[i])] for i in range(0, len(fpr), step)]
-    if roc[-1] != [1.0, 1.0]:
-        roc.append([1.0, 1.0])
+    grid = np.unique(np.concatenate([
+        np.linspace(0.0, 0.05, ROC_POINTS // 2),
+        np.linspace(0.05, 1.0, ROC_POINTS - ROC_POINTS // 2),
+    ]))
+    roc = [[float(x), float(np.interp(x, fpr, tpr))] for x in grid]
 
     sweep = []
     positives = c_test == 1
