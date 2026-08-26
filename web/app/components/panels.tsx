@@ -17,12 +17,24 @@ export function DataCheck() {
     <div className="stack">
       <div className="grid-2">
         <div className="card">
-          <h3>Before — zeros left in place</h3>
+          <h3>
+            Before — zeros left in place
+            <Tip
+              label="before"
+              text="The same model, trained on the dataset exactly as it ships. Nineteen rows in the training split claim a diamond with no length, width or depth, and least squares takes them at their word."
+            />
+          </h3>
           <div className="readout mono">{dollars(before.rmse)}</div>
           <p className="sub">typical error, log-target model · R² {before.r2.toFixed(3)}</p>
         </div>
         <div className="card">
-          <h3>After — zeros marked missing</h3>
+          <h3>
+            After — zeros marked missing
+            <Tip
+              label="after"
+              text="Identical model, identical split, identical seed. The only change is that an impossible 0 mm is recorded as missing, so the pipeline's imputer fills it with the median it learned from the training rows."
+            />
+          </h3>
           <div className="readout mono good">{dollars(fixed.rmse)}</div>
           <p className="sub">typical error, log-target model · R² {fixed.r2.toFixed(3)}</p>
         </div>
@@ -125,13 +137,25 @@ export function Leakage() {
               <td className="num bad">+{((target.leaky - target.correct) * 100).toFixed(2)} pts</td>
             </tr>
             <tr>
-              <td>Preprocessing fitted on all rows (full dataset)</td>
+              <td>
+                Preprocessing fitted on all rows (full dataset)
+                <Tip
+                  label="preprocessing leak"
+                  text="Fitting the imputer, scaler and encoder on train and test together before splitting. This is the leak most tutorials warn about — and on this dataset, at this size, it is worth nothing at all."
+                />
+              </td>
               <td className="num">{bySize[bySize.length - 1].correct.toFixed(4)} R²</td>
               <td className="num">{bySize[bySize.length - 1].leaky.toFixed(4)} R²</td>
               <td className="num">nothing measurable</td>
             </tr>
             <tr>
-              <td>Class threshold taken from every row&apos;s median</td>
+              <td>
+                Class threshold taken from every row&apos;s median
+                <Tip
+                  label="threshold leak"
+                  text="Defining “above the median” using the median of the whole dataset rather than the training rows, which lets the test set help decide its own labels. Here both medians land on the same integer price, so it costs nothing — a property of 43,000 rows, not of the method."
+                />
+              </td>
               <td className="num">{dollars(threshold.train_median)}</td>
               <td className="num">{dollars(threshold.all_median)}</td>
               <td className="num">
@@ -247,7 +271,13 @@ export function Fit() {
 
         <div className="stack">
           <div className="card">
-            <h3>{which === "baseline" ? "Least squares on price" : "Least squares on log(price)"}</h3>
+            <h3>
+              {which === "baseline" ? "Least squares on price" : "Least squares on log(price)"}
+              <Tip
+                label="these figures"
+                text="RMSE is roughly the typical distance between the predicted price and the real one, in dollars — lower is better. R² is the share of the variation in price the model accounts for, where 1.0 would be perfect and 0 would be no better than always guessing the average."
+              />
+            </h3>
             <div className="readout mono">{dollars(stats.rmse)}</div>
             <p className="sub">
               root mean squared error · R² {stats.r2.toFixed(3)}
@@ -326,21 +356,21 @@ export function Threshold() {
             <div className="head">actually below</div>
             <div className="cell hit">
               <div className="n">{tn.toLocaleString("en-US")}</div>
-              <div className="k">true negative</div>
+              <div className="k">true negative<Tip label="true negative" text="Correctly called cheap: the diamond really is below the median price, and the model said so." /></div>
             </div>
             <div className="cell miss">
               <div className="n">{fp.toLocaleString("en-US")}</div>
-              <div className="k">false positive</div>
+              <div className="k">false positive<Tip label="false positive" text="A false alarm: the model flagged the diamond as expensive when it is not. Raising the threshold reduces these, at the cost of missing real ones." /></div>
             </div>
 
             <div className="head">actually above</div>
             <div className="cell miss">
               <div className="n">{fn.toLocaleString("en-US")}</div>
-              <div className="k">false negative</div>
+              <div className="k">false negative<Tip label="false negative" text="A miss: the diamond really is above the median, and the model said it was not. Lowering the threshold reduces these, at the cost of more false alarms." /></div>
             </div>
             <div className="cell hit">
               <div className="n">{tp.toLocaleString("en-US")}</div>
-              <div className="k">true positive</div>
+              <div className="k">true positive<Tip label="true positive" text="Correctly called expensive: the diamond really is above the median price, and the model said so." /></div>
             </div>
           </div>
 
@@ -368,11 +398,23 @@ export function Threshold() {
                   <td className="num">{percent(recall, 2)}</td>
                 </tr>
                 <tr>
-                  <td>F1</td>
+                  <td>
+                    F1
+                    <Tip
+                      label="F1"
+                      text="The harmonic mean of precision and recall — a single number for “is this threshold a good compromise”. It punishes a lopsided trade, so a model that catches everything by flagging everything scores badly here."
+                    />
+                  </td>
                   <td className="num">{percent(f1, 2)}</td>
                 </tr>
                 <tr>
-                  <td>Accuracy</td>
+                  <td>
+                    Accuracy
+                    <Tip
+                      label="accuracy"
+                      text="The share of all predictions that were right. Useful here because the classes are balanced; on an imbalanced problem it is the metric that most often flatters a useless model."
+                    />
+                  </td>
                   <td className="num">{percent(accuracy, 2)}</td>
                 </tr>
               </tbody>
@@ -416,6 +458,13 @@ export function Coefficients() {
 
   return (
     <div className="stack">
+      <p className="chart-title">
+        Top 15 coefficients by magnitude
+        <Tip
+          label="log-odds"
+          text="The two models answer in different units. The regression answers in dollars. The classifier answers in log-odds: positive pushes a diamond towards “above the median”, negative pushes it below, and zero means the feature makes no difference either way."
+        />
+      </p>
       <Toggle
         value={which}
         onChange={setWhich}
@@ -469,7 +518,7 @@ export function About() {
 
       <div className="grid-2">
         <div className="card">
-          <h3>Nothing here is typed in by hand</h3>
+          <h3>Nothing here is typed in by hand<Tip label="the checks" text="The notebooks record what they compute; the exporter recomputes it and fails if the two disagree; then a third check confirms the committed artifacts still match the code. Every build runs all three." /></h3>
           <p>
             Every number is computed by the same code the notebooks run, exported to JSON, and
             compared against what the notebooks recorded. If the two disagree, the build fails
@@ -477,7 +526,7 @@ export function About() {
           </p>
         </div>
         <div className="card">
-          <h3>The models genuinely run here</h3>
+          <h3>The models genuinely run here<Tip label="no backend" text="Open the network tab: the page loads JSON and nothing else. There is no API call behind the predictions, which is why this demo cannot go down or go stale while the repository stays up." /></h3>
           <p>
             No API, no inference server, nothing to keep warm. The fitted coefficients ship
             with the page, and CI re-predicts 26 real diamonds in this exact code to confirm it
@@ -485,7 +534,7 @@ export function About() {
           </p>
         </div>
         <div className="card">
-          <h3>What it does not claim</h3>
+          <h3>What it does not claim<Tip label="the caveats" text="A single train/test split means every figure carries sampling noise that is not shown here. Cross-validation would give error bars, and is the first thing on the roadmap." /></h3>
           <p>
             A single 80/20 split, not cross-validation, so every figure carries sampling noise
             that is not shown. The models are deliberately plain — no regularization, no
@@ -494,7 +543,7 @@ export function About() {
           </p>
         </div>
         <div className="card">
-          <h3>Built from</h3>
+          <h3>Built from<Tip label="the stack" text="scikit-learn pipelines in Python; Next.js and React on the front, with no charting library and no component library — the charts are hand-written SVG." /></h3>
           <p>
             scikit-learn pipelines in Python; a Next.js page with no charting library, no UI
             framework and no runtime dependencies beyond React. Charts are hand-drawn SVG.

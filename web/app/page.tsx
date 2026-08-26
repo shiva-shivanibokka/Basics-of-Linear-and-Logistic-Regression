@@ -40,11 +40,23 @@ export default function Page() {
 
       <dl className="strip">
         <div>
-          <dt>Diamonds</dt>
+          <dt>
+            Diamonds
+            <Tip
+              label="the dataset"
+              text="The diamonds dataset that ships with seaborn: 53,940 stones, each with a weight, three physical measurements, three quality grades, and the price it sold for. Nothing is downloaded or configured — it arrives with the library."
+            />
+          </dt>
           <dd className="mono">{headline.dataset.rows.toLocaleString("en-US")}</dd>
         </div>
         <div>
-          <dt>Held out for testing</dt>
+          <dt>
+            Held out for testing
+            <Tip
+              label="held out"
+              text="20% of the rows, chosen once with a fixed seed and never shown to the model during training. Every score on this page is measured on these rows only — a model's accuracy on data it has already seen tells you nothing."
+            />
+          </dt>
           <dd className="mono">{headline.dataset.test_rows.toLocaleString("en-US")}</dd>
         </div>
         <div>
@@ -58,7 +70,13 @@ export default function Page() {
           <dd className="mono">{dollars(headline.regression_log_target.rmse)}</dd>
         </div>
         <div>
-          <dt>Above/below accuracy</dt>
+          <dt>
+            Above/below accuracy
+            <Tip
+              label="accuracy"
+              text="How often the logistic model correctly calls a diamond above or below the median price. It reads high partly because the task is genuinely easy — price is largely determined by carat and clarity — and partly because the two classes are balanced by construction."
+            />
+          </dt>
           <dd className="mono">{percent(headline.classification.accuracy, 1)}</dd>
         </div>
         <div>

@@ -11,6 +11,7 @@
     radial-gradient(760px 420px at 94% -6%, rgba(236, 72, 153, 0.13), transparent 58%),
     radial-gradient(820px 560px at 62% 108%, rgba(34, 211, 238, 0.11), transparent 62%);
   --panel: rgba(255, 255, 255, 0.86);
+  --panel-solid: #ffffff;
   --panel-2: rgba(245, 240, 255, 0.72);
   --line: #ddd2f2;
   --line-soft: #ece4fa;
@@ -41,6 +42,7 @@
       radial-gradient(780px 440px at 94% -4%, rgba(236, 72, 153, 0.30), transparent 58%),
       radial-gradient(860px 580px at 62% 108%, rgba(34, 211, 238, 0.20), transparent 62%);
     --panel: rgba(24, 16, 46, 0.72);
+    --panel-solid: #1a1130;
     --panel-2: rgba(34, 23, 63, 0.62);
     --line: rgba(167, 139, 250, 0.30);
     --line-soft: rgba(167, 139, 250, 0.16);
@@ -70,6 +72,7 @@
     radial-gradient(780px 440px at 94% -4%, rgba(236, 72, 153, 0.30), transparent 58%),
     radial-gradient(860px 580px at 62% 108%, rgba(34, 211, 238, 0.20), transparent 62%);
   --panel: rgba(24, 16, 46, 0.72);
+  --panel-solid: #1a1130;
   --panel-2: rgba(34, 23, 63, 0.62);
   --line: rgba(167, 139, 250, 0.30);
   --line-soft: rgba(167, 139, 250, 0.16);
@@ -131,8 +134,8 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .masthead {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2rem;
-  align-items: center;
+  gap: 2.5rem;
+  align-items: start;
   padding: clamp(2.5rem, 6vw, 4.5rem) 0 2.25rem;
   border-bottom: 1px solid var(--line);
 }
@@ -140,7 +143,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .masthead .lede {
   color: var(--muted);
   margin: 0.9rem 0 0;
-  max-width: 62ch;
   font-size: clamp(1rem, 1.2vw, 1.1rem);
 }
 .masthead .facets { opacity: 0.9; }
@@ -211,7 +213,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 }
 .panel > header { margin-bottom: 1.4rem; }
 .panel h2 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); font-weight: 600; }
-.panel .tagline { color: var(--muted); margin: 0.7rem 0 0; max-width: 70ch; }
+.panel .tagline { color: var(--muted); margin: 0.7rem 0 0; }
 
 .chip {
   display: inline-block;
@@ -235,12 +237,19 @@ a { color: var(--accent); text-underline-offset: 3px; }
   font: 600 0.72rem/1 var(--font-body), sans-serif; cursor: help; padding: 0;
 }
 .tip > button:hover { color: var(--text); border-color: var(--accent); }
-.tip .bubble {
-  position: absolute; z-index: 30; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
-  width: min(330px, 78vw); background: var(--panel); color: var(--text);
+/* Fixed, with top/left supplied by the component from the button's measured
+   rectangle — see Tip in components/ui.tsx. Positioning it here instead would
+   put it back inside the containers that clip it. */
+/* Not `.tip .bubble` — the bubble is portalled onto document.body, so it is no
+   longer a descendant of the `?` it belongs to and a nested selector silently
+   matches nothing at all. */
+.bubble {
+  position: fixed; z-index: 60;
+  background: var(--panel-solid); color: var(--text);
   border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem 0.85rem;
   font-size: 0.85rem; line-height: 1.5; box-shadow: var(--shadow); text-align: left;
   font-weight: 400; text-transform: none; letter-spacing: normal;
+  white-space: normal;
 }
 
 /* ── generic pieces ────────────────────────────────────────────────────────── */
@@ -439,3 +448,10 @@ input[type="range"]::-moz-range-thumb { background: var(--fuchsia); }
     color-mix(in srgb, var(--violet) 30%, transparent),
     color-mix(in srgb, var(--fuchsia) 22%, transparent));
 }
+
+/* Text fills its container.
+   Every paragraph on this page sits inside something that already sets a
+   sensible measure — the shell caps at 1320px and the panel is one column of
+   that — so a second, tighter cap on the copy itself only left a band of dead
+   space to the right of every sentence. */
+.panel p, .panel li, .card p, .note, .masthead .lede { max-width: none; }

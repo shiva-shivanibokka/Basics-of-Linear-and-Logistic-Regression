@@ -34,7 +34,13 @@ export function Predict() {
     <div className="stack">
       <div className="grid-2">
         <div>
-          <p className="eyebrow">Describe a diamond</p>
+          <p className="eyebrow">
+            Describe a diamond
+            <Tip
+              label="these inputs"
+              text="Every slider spans the range actually present in the training data, from its 0.1th to its 99.9th percentile. Push a value to the far end and you are asking the model about a diamond it has barely seen, which is where the two regressions start to disagree."
+            />
+          </p>
           {model.numeric.map((column) => {
             const range = model.ranges[column];
             return (

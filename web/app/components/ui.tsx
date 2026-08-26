@@ -1,32 +1,98 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
-/** A small "?" that explains a term without spending a paragraph on it. */
+const BUBBLE_WIDTH = 330;
+const EDGE = 10;
+
+/** A small "?" that explains a term without spending a paragraph on it.
+ *
+ * The bubble renders into a portal on `document.body`, positioned from the
+ * button's measured rectangle. Both halves of that are load-bearing.
+ *
+ * It cannot be laid out next to the button, because an absolutely-positioned
+ * tooltip is clipped by any ancestor that scrolls or hides its overflow — the
+ * metric strip clips to get its rounded corners, and the wide tables scroll
+ * sideways.
+ *
+ * And `position: fixed` alone is not enough, which is the part that is easy to
+ * get wrong: an ancestor carrying `backdrop-filter`, `filter` or `transform`
+ * becomes the containing block for fixed descendants, so the bubble would be
+ * placed relative to the frosted panel rather than the viewport and land in
+ * the wrong spot. Every panel and card on this page is frosted glass. The
+ * portal sidesteps the whole question by leaving the subtree.
+ */
 export function Tip({ label, text }: { label: string; text: string }) {
-  const [open, setOpen] = useState(false);
+  const [spot, setSpot] =
+    useState<{ top: number; left: number; width: number; flipped: boolean } | null>(null);
+  const anchor = useRef<HTMLButtonElement>(null);
   const id = useId();
+
+  const show = useCallback(() => {
+    const button = anchor.current;
+    if (!button) return;
+    const rect = button.getBoundingClientRect();
+    const width = Math.min(BUBBLE_WIDTH, window.innerWidth - EDGE * 2);
+
+    // Prefer below; flip above when there is not enough room underneath.
+    const roomBelow = window.innerHeight - rect.bottom;
+    const flipped = roomBelow < 150 && rect.top > roomBelow;
+
+    setSpot({
+      top: flipped ? rect.top - 8 : rect.bottom + 8,
+      left: Math.min(
+        Math.max(rect.left + rect.width / 2 - width / 2, EDGE),
+        window.innerWidth - width - EDGE,
+      ),
+      width,
+      flipped,
+    });
+  }, []);
+
+  const hide = useCallback(() => setSpot(null), []);
+
+  // A fixed bubble does not travel with the page, so close it rather than let
+  // it hang over unrelated content.
+  useEffect(() => {
+    if (!spot) return;
+    window.addEventListener("scroll", hide, true);
+    window.addEventListener("resize", hide);
+    return () => {
+      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("resize", hide);
+    };
+  }, [spot, hide]);
+
   return (
-    <span
-      className="tip"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
+    <span className="tip" onMouseEnter={show} onMouseLeave={hide}>
       <button
+        ref={anchor}
         type="button"
         aria-label={`What is ${label}?`}
-        aria-expanded={open}
-        aria-describedby={open ? id : undefined}
-        onClick={() => setOpen((v) => !v)}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
+        aria-expanded={spot !== null}
+        aria-describedby={spot ? id : undefined}
+        onClick={() => (spot ? hide() : show())}
+        onFocus={show}
+        onBlur={hide}
       >
         ?
       </button>
-      {open && (
-        <span className="bubble" id={id} role="tooltip">
+      {spot && createPortal(
+        <span
+          className="bubble"
+          id={id}
+          role="tooltip"
+          style={{
+            top: spot.top,
+            left: spot.left,
+            width: spot.width,
+            transform: spot.flipped ? "translateY(-100%)" : undefined,
+          }}
+        >
           {text}
-        </span>
+        </span>,
+        document.body,
       )}
     </span>
   );
