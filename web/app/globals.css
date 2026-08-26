@@ -1,0 +1,441 @@
+/* Aurora orchid.
+   A diamond's whole appeal is that it splits white light into colour, so the
+   page is built the same way: a near-black ground, one violet-to-fuchsia-to-cyan
+   spectrum, and colour spent on the things that carry meaning. The gradient is
+   the identity; everything structural stays quiet underneath it. */
+
+:root {
+  --ground: #faf7ff;
+  --ground-wash:
+    radial-gradient(900px 480px at 6% -18%, rgba(139, 92, 246, 0.16), transparent 62%),
+    radial-gradient(760px 420px at 94% -6%, rgba(236, 72, 153, 0.13), transparent 58%),
+    radial-gradient(820px 560px at 62% 108%, rgba(34, 211, 238, 0.11), transparent 62%);
+  --panel: rgba(255, 255, 255, 0.86);
+  --panel-2: rgba(245, 240, 255, 0.72);
+  --line: #ddd2f2;
+  --line-soft: #ece4fa;
+  --text: #1a1330;
+  --muted: #5d5378;
+
+  --violet: #7c3aed;
+  --fuchsia: #c026d3;
+  --cyan: #0891b2;
+  --accent: var(--violet);
+  --accent-soft: rgba(124, 58, 237, 0.11);
+  --spectrum: linear-gradient(104deg, var(--violet) 0%, var(--fuchsia) 46%, var(--cyan) 100%);
+
+  --good: #0f8f66;
+  --bad: #c2384f;
+  --warn: #a35a08;
+  --shadow: 0 1px 2px rgba(46, 16, 92, 0.06), 0 14px 38px rgba(46, 16, 92, 0.09);
+  color-scheme: light;
+}
+
+/* Default (unstamped) dark, for viewers whose OS is dark and who have not
+   chosen a theme. Guarded so an explicit light choice still wins. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0a0716;
+    --ground-wash:
+      radial-gradient(920px 500px at 6% -18%, rgba(139, 92, 246, 0.42), transparent 62%),
+      radial-gradient(780px 440px at 94% -4%, rgba(236, 72, 153, 0.30), transparent 58%),
+      radial-gradient(860px 580px at 62% 108%, rgba(34, 211, 238, 0.20), transparent 62%);
+    --panel: rgba(24, 16, 46, 0.72);
+    --panel-2: rgba(34, 23, 63, 0.62);
+    --line: rgba(167, 139, 250, 0.30);
+    --line-soft: rgba(167, 139, 250, 0.16);
+    --text: #f3edff;
+    --muted: #b3a8d4;
+
+    --violet: #a78bfa;
+    --fuchsia: #f0abfc;
+    --cyan: #67e8f9;
+    --accent: var(--violet);
+    --accent-soft: rgba(167, 139, 250, 0.18);
+    --spectrum: linear-gradient(104deg, #c4b5fd 0%, #f0abfc 44%, #67e8f9 100%);
+
+    --good: #4ade80;
+    --bad: #fb7185;
+    --warn: #fbbf24;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 46px rgba(76, 29, 149, 0.34);
+    color-scheme: dark;
+  }
+}
+
+/* And again for an explicit dark choice, so the toggle wins in both directions. */
+:root[data-theme="dark"] {
+  --ground: #0a0716;
+  --ground-wash:
+    radial-gradient(920px 500px at 6% -18%, rgba(139, 92, 246, 0.42), transparent 62%),
+    radial-gradient(780px 440px at 94% -4%, rgba(236, 72, 153, 0.30), transparent 58%),
+    radial-gradient(860px 580px at 62% 108%, rgba(34, 211, 238, 0.20), transparent 62%);
+  --panel: rgba(24, 16, 46, 0.72);
+  --panel-2: rgba(34, 23, 63, 0.62);
+  --line: rgba(167, 139, 250, 0.30);
+  --line-soft: rgba(167, 139, 250, 0.16);
+  --text: #f3edff;
+  --muted: #b3a8d4;
+
+  --violet: #a78bfa;
+  --fuchsia: #f0abfc;
+  --cyan: #67e8f9;
+  --accent: var(--violet);
+  --accent-soft: rgba(167, 139, 250, 0.18);
+  --spectrum: linear-gradient(104deg, #c4b5fd 0%, #f0abfc 44%, #67e8f9 100%);
+
+  --good: #4ade80;
+  --bad: #fb7185;
+  --warn: #fbbf24;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 46px rgba(76, 29, 149, 0.34);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.mono, .fig {
+  font-family: var(--font-mono), ui-monospace, "SF Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+a { color: var(--accent); text-underline-offset: 3px; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── shell ─────────────────────────────────────────────────────────────────── */
+
+.shell { max-width: 1320px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 5rem; }
+
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2rem;
+  align-items: center;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 2.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.masthead h1 { font-size: clamp(2rem, 4.6vw, 3.35rem); font-weight: 600; }
+.masthead .lede {
+  color: var(--muted);
+  margin: 0.9rem 0 0;
+  max-width: 62ch;
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
+}
+.masthead .facets { opacity: 0.9; }
+@media (max-width: 820px) { .masthead { grid-template-columns: 1fr; } .masthead .facets { display: none; } }
+
+.eyebrow {
+  font-size: 0.74rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.65rem;
+  font-weight: 600;
+}
+
+/* ── the metric strip under the masthead ───────────────────────────────────── */
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 1px;
+  background: var(--line-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 2rem 0 2.5rem;
+}
+.strip div { background: var(--panel); padding: 1rem 1.15rem; }
+.strip dt { font-size: 0.76rem; color: var(--muted); margin: 0 0 0.3rem; }
+.strip dd { margin: 0; font-size: 1.32rem; font-weight: 600; }
+
+/* ── tab rail + panel ──────────────────────────────────────────────────────── */
+
+.board { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 2rem; align-items: start; }
+@media (max-width: 900px) { .board { grid-template-columns: 1fr; gap: 1.25rem; } }
+
+.rail { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 1.5rem; }
+@media (max-width: 900px) { .rail { position: static; flex-direction: row; overflow-x: auto; padding-bottom: 6px; } }
+
+.rail button {
+  appearance: none;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.94rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, color 0.14s;
+}
+.rail button:hover { background: var(--panel-2); color: var(--text); }
+.rail button[aria-selected="true"] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.panel > header { margin-bottom: 1.4rem; }
+.panel h2 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); font-weight: 600; }
+.panel .tagline { color: var(--muted); margin: 0.7rem 0 0; max-width: 70ch; }
+
+.chip {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+/* ── tooltip ───────────────────────────────────────────────────────────────── */
+
+.tip { position: relative; display: inline-flex; margin-left: 0.4rem; vertical-align: middle; }
+.tip > button {
+  width: 1.15rem; height: 1.15rem; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--muted);
+  font: 600 0.72rem/1 var(--font-body), sans-serif; cursor: help; padding: 0;
+}
+.tip > button:hover { color: var(--text); border-color: var(--accent); }
+.tip .bubble {
+  position: absolute; z-index: 30; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  width: min(330px, 78vw); background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem 0.85rem;
+  font-size: 0.85rem; line-height: 1.5; box-shadow: var(--shadow); text-align: left;
+  font-weight: 400; text-transform: none; letter-spacing: normal;
+}
+
+/* ── generic pieces ────────────────────────────────────────────────────────── */
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; }
+.stack { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 1.1rem 1.2rem;
+  background: var(--panel-2);
+}
+.card h3 { font-size: 1rem; margin-bottom: 0.5rem; font-weight: 600; }
+.card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+.note {
+  border-left: 3px solid var(--accent);
+  padding: 0.15rem 0 0.15rem 1rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 1.4rem 0 0;
+}
+.note strong { color: var(--text); }
+
+.readout { font-size: 2.1rem; font-weight: 600; letter-spacing: -0.02em; }
+.readout.small { font-size: 1.45rem; }
+.sub { color: var(--muted); font-size: 0.84rem; }
+
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.warn { color: var(--warn); }
+
+/* ── controls ──────────────────────────────────────────────────────────────── */
+
+.control { display: grid; gap: 0.35rem; margin-bottom: 0.95rem; }
+.control .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.control label { font-size: 0.86rem; font-weight: 500; }
+.control .value { font-size: 0.86rem; color: var(--accent); }
+
+input[type="range"] {
+  appearance: none; width: 100%; height: 4px; border-radius: 999px;
+  background: var(--line); cursor: pointer; margin: 0.35rem 0;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--panel); cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--panel); cursor: pointer;
+}
+
+select {
+  width: 100%; font: inherit; font-size: 0.9rem; color: var(--text);
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 0.45rem 0.6rem;
+}
+
+/* align-self, because a .stack is a column flex container and would
+   otherwise stretch this to the full panel width. */
+.toggle { display: inline-flex; align-self: flex-start; gap: 2px;
+  border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+.toggle button {
+  appearance: none; border: 0; background: transparent; color: var(--muted);
+  font: inherit; font-size: 0.85rem; padding: 0.35rem 0.85rem;
+  border-radius: 6px; cursor: pointer;
+}
+.toggle button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+
+/* ── tables ────────────────────────────────────────────────────────────────── */
+
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.89rem; }
+th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line-soft); }
+th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+td.num, th.num { text-align: right; font-family: var(--font-mono), monospace; font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* ── charts ────────────────────────────────────────────────────────────────── */
+
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 10px; font-family: var(--font-mono), monospace; }
+.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart .grid { stroke: var(--line-soft); stroke-width: 1; }
+.chart-title { font-size: 0.92rem; font-weight: 600; margin: 0 0 0.15rem; }
+.chart-note { color: var(--muted); font-size: 0.82rem; margin: 0 0 0.75rem; }
+
+/* ── confusion matrix ──────────────────────────────────────────────────────── */
+
+.matrix { display: grid; grid-template-columns: auto 1fr 1fr; gap: 4px; align-items: stretch; }
+.matrix .cell {
+  border: 1px solid var(--line); border-radius: 8px; padding: 0.7rem 0.8rem;
+  background: var(--panel-2); min-height: 76px;
+}
+.matrix .cell .n { font-size: 1.4rem; font-weight: 600; font-family: var(--font-mono), monospace; }
+.matrix .cell .k { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.matrix .head { display: flex; align-items: center; justify-content: center; font-size: 0.74rem; color: var(--muted); padding: 0.3rem; text-align: center; }
+.matrix .cell.hit { border-color: color-mix(in srgb, var(--good) 45%, transparent); }
+.matrix .cell.miss { border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+
+/* ── footer ────────────────────────────────────────────────────────────────── */
+
+.colophon {
+  margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 0.87rem;
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ── the gradient, applied ─────────────────────────────────────────────────── */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--ground-wash);
+  pointer-events: none;
+}
+
+.masthead h1 {
+  background: var(--spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+}
+
+.eyebrow { color: var(--fuchsia); }
+
+/* A gradient hairline instead of a flat rule: the strip is the first thing
+   read, so it is where the spectrum earns its place. */
+.strip {
+  background: var(--spectrum);
+  border: 0;
+  padding: 1px;
+  gap: 1px;
+  box-shadow: var(--shadow);
+}
+.strip div { background: var(--ground); backdrop-filter: blur(6px); }
+.strip div:first-child { border-radius: 11px 0 0 11px; }
+.strip div:last-child { border-radius: 0 11px 11px 0; }
+.strip dd {
+  background: var(--spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (max-width: 780px) {
+  .strip div:first-child, .strip div:last-child { border-radius: 0; }
+}
+
+.panel, .card { backdrop-filter: blur(10px); }
+
+.chip {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--fuchsia) 45%, transparent);
+  color: var(--fuchsia);
+}
+
+.rail button[aria-selected="true"] {
+  background: linear-gradient(96deg,
+    color-mix(in srgb, var(--violet) 26%, transparent),
+    color-mix(in srgb, var(--fuchsia) 18%, transparent));
+  border-color: color-mix(in srgb, var(--violet) 48%, transparent);
+}
+
+.readout {
+  background: var(--spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* A semantic colour has to win over the decorative gradient, so re-paint the
+   readouts that carry a verdict rather than a value. */
+.readout.good, .readout.bad, .readout.plain,
+.readout .good, .readout .bad {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.readout.good { color: var(--good); }
+.readout.bad { color: var(--bad); }
+.readout.plain { color: var(--text); }
+
+.note { border-image: var(--spectrum) 1; }
+
+input[type="range"]::-webkit-slider-thumb { background: var(--fuchsia); }
+input[type="range"]::-moz-range-thumb { background: var(--fuchsia); }
+
+.toggle button[aria-pressed="true"] {
+  background: linear-gradient(96deg,
+    color-mix(in srgb, var(--violet) 30%, transparent),
+    color-mix(in srgb, var(--fuchsia) 22%, transparent));
+}
