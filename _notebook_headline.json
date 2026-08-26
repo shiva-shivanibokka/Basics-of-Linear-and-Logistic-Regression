@@ -1,0 +1,23 @@
+{
+  "classification": {
+    "accuracy": 0.976455,
+    "n_test": 10788,
+    "threshold": 2401.0
+  },
+  "classification_probabilities": {
+    "f1": 0.976403,
+    "log_loss": 0.058577,
+    "precision": 0.978038,
+    "recall": 0.974773,
+    "roc_auc": 0.998028
+  },
+  "regression_baseline": {
+    "n_test": 10788,
+    "r2": 0.919249,
+    "rmse": 1132.996273
+  },
+  "regression_log_target": {
+    "r2": 0.952585,
+    "rmse": 868.183598
+  }
+}

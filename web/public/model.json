@@ -1,0 +1,484 @@
+{
+ "categorical": {
+  "clarity": {
+   "categories": [
+    "I1",
+    "IF",
+    "SI1",
+    "SI2",
+    "VS1",
+    "VS2",
+    "VVS1",
+    "VVS2"
+   ],
+   "dropped": "I1"
+  },
+  "color": {
+   "categories": [
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J"
+   ],
+   "dropped": "D"
+  },
+  "cut": {
+   "categories": [
+    "Fair",
+    "Good",
+    "Ideal",
+    "Premium",
+    "Very Good"
+   ],
+   "dropped": "Fair"
+  }
+ },
+ "classification": {
+  "columns": [
+   "carat",
+   "depth",
+   "table",
+   "x",
+   "y",
+   "z",
+   "cut_Good",
+   "cut_Ideal",
+   "cut_Premium",
+   "cut_Very Good",
+   "color_E",
+   "color_F",
+   "color_G",
+   "color_H",
+   "color_I",
+   "color_J",
+   "clarity_IF",
+   "clarity_SI1",
+   "clarity_SI2",
+   "clarity_VS1",
+   "clarity_VS2",
+   "clarity_VVS1",
+   "clarity_VVS2"
+  ],
+  "layout": [
+   {
+    "column": "carat",
+    "kind": "numeric",
+    "mean": 0.797713431590656,
+    "median": 0.7,
+    "scale": 0.474294010313926
+   },
+   {
+    "column": "depth",
+    "kind": "numeric",
+    "mean": 61.7503707823508,
+    "median": 61.8,
+    "scale": 1.43821020781402
+   },
+   {
+    "column": "table",
+    "kind": "numeric",
+    "mean": 57.4563959955506,
+    "median": 57.0,
+    "scale": 2.2352101908677
+   },
+   {
+    "column": "x",
+    "kind": "numeric",
+    "mean": 5.73117908787542,
+    "median": 5.7,
+    "scale": 1.12016937604752
+   },
+   {
+    "column": "y",
+    "kind": "numeric",
+    "mean": 5.73469271412681,
+    "median": 5.71,
+    "scale": 1.1478110941589
+   },
+   {
+    "column": "z",
+    "kind": "numeric",
+    "mean": 3.53985284575454,
+    "median": 3.53,
+    "scale": 0.705709907158727
+   },
+   {
+    "category": "Good",
+    "column": "cut",
+    "kind": "category"
+   },
+   {
+    "category": "Ideal",
+    "column": "cut",
+    "kind": "category"
+   },
+   {
+    "category": "Premium",
+    "column": "cut",
+    "kind": "category"
+   },
+   {
+    "category": "Very Good",
+    "column": "cut",
+    "kind": "category"
+   },
+   {
+    "category": "E",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "F",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "G",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "H",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "I",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "J",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "IF",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "SI1",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "SI2",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "VS1",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "VS2",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "VVS1",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "VVS2",
+    "column": "clarity",
+    "kind": "category"
+   }
+  ],
+  "logistic": {
+   "coef": [
+    8.79955171045979,
+    0.200240970080095,
+    -0.0299406787098345,
+    6.56309362280937,
+    0.263351318201221,
+    0.0891412883294605,
+    1.23676406510117,
+    2.51628948565224,
+    1.38428412790913,
+    1.95635809106503,
+    -0.406724604402117,
+    -1.32579139544537,
+    -2.19340862861315,
+    -3.05438666075276,
+    -4.45587535914892,
+    -6.49230891508341,
+    9.99007835081635,
+    4.91514474551887,
+    3.11458956784641,
+    6.92707192191004,
+    6.2197609740844,
+    9.52248156902497,
+    8.63739867399254
+   ],
+   "intercept": -3.5184067946077,
+   "note": "predicts P(price > training median); apply the logistic sigmoid"
+  }
+ },
+ "numeric": [
+  "carat",
+  "depth",
+  "table",
+  "x",
+  "y",
+  "z"
+ ],
+ "price_threshold": 2401.0,
+ "ranges": {
+  "carat": {
+   "default": 0.7,
+   "max": 2.68,
+   "min": 0.23,
+   "step": 0.0122
+  },
+  "depth": {
+   "default": 61.8,
+   "max": 68.7,
+   "min": 55.9,
+   "step": 0.064
+  },
+  "table": {
+   "default": 57.0,
+   "max": 67.0,
+   "min": 52.0,
+   "step": 0.075
+  },
+  "x": {
+   "default": 5.7,
+   "max": 8.89856000000007,
+   "min": 3.89,
+   "step": 0.025
+  },
+  "y": {
+   "default": 5.71,
+   "max": 8.87855000000003,
+   "min": 3.9,
+   "step": 0.0249
+  },
+  "z": {
+   "default": 3.53,
+   "max": 5.54,
+   "min": 2.38,
+   "step": 0.0158
+  }
+ },
+ "regression": {
+  "columns": [
+   "carat",
+   "depth",
+   "table",
+   "x",
+   "y",
+   "z",
+   "cut_Good",
+   "cut_Ideal",
+   "cut_Premium",
+   "cut_Very Good",
+   "color_E",
+   "color_F",
+   "color_G",
+   "color_H",
+   "color_I",
+   "color_J",
+   "clarity_IF",
+   "clarity_SI1",
+   "clarity_SI2",
+   "clarity_VS1",
+   "clarity_VS2",
+   "clarity_VVS1",
+   "clarity_VVS2"
+  ],
+  "layout": [
+   {
+    "column": "carat",
+    "kind": "numeric",
+    "mean": 0.798233222098628,
+    "median": 0.7,
+    "scale": 0.473336031799937
+   },
+   {
+    "column": "depth",
+    "kind": "numeric",
+    "mean": 61.7430455135336,
+    "median": 61.8,
+    "scale": 1.42822656845964
+   },
+   {
+    "column": "table",
+    "kind": "numeric",
+    "mean": 57.4595476455321,
+    "median": 57.0,
+    "scale": 2.22929898631491
+   },
+   {
+    "column": "x",
+    "kind": "numeric",
+    "mean": 5.73353170189099,
+    "median": 5.7,
+    "scale": 1.1178009968726
+   },
+   {
+    "column": "y",
+    "kind": "numeric",
+    "mean": 5.73722793845013,
+    "median": 5.71,
+    "scale": 1.14549077873446
+   },
+   {
+    "column": "z",
+    "kind": "numeric",
+    "mean": 3.54081015943641,
+    "median": 3.53,
+    "scale": 0.704146728224294
+   },
+   {
+    "category": "Good",
+    "column": "cut",
+    "kind": "category"
+   },
+   {
+    "category": "Ideal",
+    "column": "cut",
+    "kind": "category"
+   },
+   {
+    "category": "Premium",
+    "column": "cut",
+    "kind": "category"
+   },
+   {
+    "category": "Very Good",
+    "column": "cut",
+    "kind": "category"
+   },
+   {
+    "category": "E",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "F",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "G",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "H",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "I",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "J",
+    "column": "color",
+    "kind": "category"
+   },
+   {
+    "category": "IF",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "SI1",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "SI2",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "VS1",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "VS2",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "VVS1",
+    "column": "clarity",
+    "kind": "category"
+   },
+   {
+    "category": "VVS2",
+    "column": "clarity",
+    "kind": "category"
+   }
+  ],
+  "linear": {
+   "coef": [
+    5470.68002210312,
+    -95.4454487332794,
+    -59.7014373707412,
+    -1242.74420893865,
+    13.2590688703162,
+    -61.243879532047,
+    592.148854099188,
+    856.313188622038,
+    779.968846088371,
+    746.418453683055,
+    -219.370090723232,
+    -275.160849244972,
+    -493.462211696988,
+    -999.677091478059,
+    -1485.06324143239,
+    -2379.68762838506,
+    5359.78826208418,
+    3686.19428587913,
+    2713.67528109413,
+    4586.54002271552,
+    4271.75485216948,
+    5011.93613759844,
+    4957.90018478433
+   ],
+   "intercept": -211.648478432475
+  },
+  "log_target": {
+   "coef": [
+    -0.463416209558827,
+    0.0843504344387529,
+    0.0199603663829979,
+    1.49443882328334,
+    0.0190078583861783,
+    0.0336051056359936,
+    0.0978612746218551,
+    0.166830083128534,
+    0.121183193616951,
+    0.137464759976054,
+    -0.0574014851221342,
+    -0.0962903403427167,
+    -0.163045312070364,
+    -0.25947376187376,
+    -0.37883480312949,
+    -0.514607768197622,
+    1.11096617064827,
+    0.598866394599038,
+    0.430291617611995,
+    0.814455298905786,
+    0.745286768519345,
+    1.01732774256236,
+    0.945252221530215
+   ],
+   "intercept": 7.11229102785131,
+   "note": "predicts log1p(price); apply expm1 to the result"
+  }
+ }
+}

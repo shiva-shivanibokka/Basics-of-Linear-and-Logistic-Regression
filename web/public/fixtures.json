@@ -1,0 +1,418 @@
+[
+ {
+  "input": {
+   "carat": 0.4,
+   "clarity": "SI1",
+   "color": "E",
+   "cut": "Premium",
+   "depth": 60.9,
+   "table": 60.0,
+   "x": 4.77,
+   "y": 4.75,
+   "z": 2.9
+  },
+  "linear": 536.324975341475,
+  "log_target": 899.211377690599,
+  "logistic": 1.51841716515743e-05
+ },
+ {
+  "input": {
+   "carat": 0.53,
+   "clarity": "VS1",
+   "color": "G",
+   "cut": "Ideal",
+   "depth": 62.7,
+   "table": 55.0,
+   "x": 5.18,
+   "y": 5.16,
+   "z": 3.24
+  },
+  "linear": 2274.38238164823,
+  "log_target": 1742.52167005548,
+  "logistic": 0.01132550129029
+ },
+ {
+  "input": {
+   "carat": 0.59,
+   "clarity": "SI2",
+   "color": "F",
+   "cut": "Ideal",
+   "depth": 61.7,
+   "table": 54.0,
+   "x": 5.38,
+   "y": 5.44,
+   "z": 3.34
+  },
+  "linear": 1179.0780621537,
+  "log_target": 1473.8411236362,
+  "logistic": 0.00560679782215737
+ },
+ {
+  "input": {
+   "carat": 0.42,
+   "clarity": "VS1",
+   "color": "F",
+   "cut": "Very Good",
+   "depth": 60.9,
+   "table": 58.0,
+   "x": 4.84,
+   "y": 4.88,
+   "z": 2.96
+  },
+  "linear": 1550.50634182973,
+  "log_target": 1159.64350716494,
+  "logistic": 0.000186867961940974
+ },
+ {
+  "input": {
+   "carat": 0.33,
+   "clarity": "VS1",
+   "color": "H",
+   "cut": "Ideal",
+   "depth": 61.9,
+   "table": 56.0,
+   "x": 4.48,
+   "y": 4.44,
+   "z": 2.76
+  },
+  "linear": 294.965345518284,
+  "log_target": 701.068831552608,
+  "logistic": 1.38087261371327e-06
+ },
+ {
+  "input": {
+   "carat": 0.82,
+   "clarity": "VS2",
+   "color": "F",
+   "cut": "Ideal",
+   "depth": 61.3,
+   "table": 56.0,
+   "x": 6.02,
+   "y": 6.05,
+   "z": 3.7
+  },
+  "linear": 4632.8139238582,
+  "log_target": 3878.07625639196,
+  "logistic": 0.997640438094392
+ },
+ {
+  "input": {
+   "carat": 0.4,
+   "clarity": "VS1",
+   "color": "D",
+   "cut": "Very Good",
+   "depth": 64.2,
+   "table": 57.0,
+   "x": 4.67,
+   "y": 4.7,
+   "z": 3.01
+  },
+  "linear": 1583.33075496365,
+  "log_target": 1248.70479897375,
+  "logistic": 0.000277793797446316
+ },
+ {
+  "input": {
+   "carat": 0.32,
+   "clarity": "SI1",
+   "color": "D",
+   "cut": "Very Good",
+   "depth": 63.1,
+   "table": 56.0,
+   "x": 4.38,
+   "y": 4.34,
+   "z": 2.75
+  },
+  "linear": 199.521190372634,
+  "log_target": 673.102207542779,
+  "logistic": 1.19325007816723e-06
+ },
+ {
+  "input": {
+   "carat": 0.32,
+   "clarity": "VS1",
+   "color": "G",
+   "cut": "Very Good",
+   "depth": 62.4,
+   "table": 58.0,
+   "x": 4.35,
+   "y": 4.4,
+   "z": 2.73
+  },
+  "linear": 635.410848990469,
+  "log_target": 665.755699993102,
+  "logistic": 7.45588547262646e-07
+ },
+ {
+  "input": {
+   "carat": 2.0,
+   "clarity": "SI2",
+   "color": "H",
+   "cut": "Fair",
+   "depth": 65.9,
+   "table": 58.0,
+   "x": 7.84,
+   "y": 7.8,
+   "z": 5.15
+  },
+  "linear": 12641.7409342434,
+  "log_target": 10764.85162365,
+  "logistic": 0.999999999999992
+ },
+ {
+  "input": {
+   "carat": 0.5,
+   "clarity": "VS2",
+   "color": "H",
+   "cut": "Very Good",
+   "depth": 63.9,
+   "table": 57.0,
+   "x": 5.04,
+   "y": 5.07,
+   "z": 3.23
+  },
+  "linear": 1018.47870439974,
+  "log_target": 1335.36301018356,
+  "logistic": 0.000387267666529103
+ },
+ {
+  "input": {
+   "carat": 0.36,
+   "clarity": "SI1",
+   "color": "I",
+   "cut": "Ideal",
+   "depth": 61.3,
+   "table": 55.0,
+   "x": 4.6,
+   "y": 4.64,
+   "z": 2.83
+  },
+  "linear": -814.344572691458,
+  "log_target": 550.374207511501,
+  "logistic": 1.5779772197754e-07
+ },
+ {
+  "input": {
+   "carat": 0.32,
+   "clarity": "VS1",
+   "color": "D",
+   "cut": "Ideal",
+   "depth": 61.4,
+   "table": 56.0,
+   "x": 4.38,
+   "y": 4.41,
+   "z": 2.7
+  },
+  "linear": 1328.528223003,
+  "log_target": 776.987176776609,
+  "logistic": 1.24482894105582e-05
+ },
+ {
+  "input": {
+   "carat": 1.14,
+   "clarity": "VS1",
+   "color": "G",
+   "cut": "Fair",
+   "depth": 57.5,
+   "table": 67.0,
+   "x": null,
+   "y": null,
+   "z": null
+  },
+  "linear": 7897.43226544427,
+  "log_target": 1362.93398076781,
+  "logistic": 0.998715986153388
+ },
+ {
+  "input": {
+   "carat": 0.52,
+   "clarity": "VS2",
+   "color": "D",
+   "cut": "Ideal",
+   "depth": 61.3,
+   "table": 56.0,
+   "x": 5.2,
+   "y": 5.15,
+   "z": 3.17
+  },
+  "linear": 2387.99814956172,
+  "log_target": 1837.73298795074,
+  "logistic": 0.0365791467133071
+ },
+ {
+  "input": {
+   "carat": 0.31,
+   "clarity": "SI1",
+   "color": "I",
+   "cut": "Premium",
+   "depth": 62.3,
+   "table": 58.0,
+   "x": 4.38,
+   "y": 4.35,
+   "z": 2.72
+  },
+  "linear": -1364.94208593401,
+  "log_target": 443.722127197064,
+  "logistic": 5.6479345159216e-09
+ },
+ {
+  "input": {
+   "carat": 0.47,
+   "clarity": "VS2",
+   "color": "G",
+   "cut": "Premium",
+   "depth": 61.0,
+   "table": 59.0,
+   "x": 5.03,
+   "y": 5.0,
+   "z": 3.06
+  },
+  "linear": 1376.84646171505,
+  "log_target": 1249.396008265,
+  "logistic": 0.000175031302075629
+ },
+ {
+  "input": {
+   "carat": 0.79,
+   "clarity": "SI1",
+   "color": "J",
+   "cut": "Premium",
+   "depth": 59.1,
+   "table": 57.0,
+   "x": 6.08,
+   "y": 6.06,
+   "z": 3.59
+  },
+  "linear": 1582.86864880699,
+  "log_target": 2071.46601065671,
+  "logistic": 0.109821170666661
+ },
+ {
+  "input": {
+   "carat": 0.73,
+   "clarity": "VS1",
+   "color": "J",
+   "cut": "Fair",
+   "depth": 64.6,
+   "table": 60.0,
+   "x": 5.68,
+   "y": 5.59,
+   "z": 3.64
+  },
+  "linear": 996.809518237202,
+  "log_target": 1999.47591930678,
+  "logistic": 0.0134179317011306
+ },
+ {
+  "input": {
+   "carat": 1.2,
+   "clarity": "VS1",
+   "color": "G",
+   "cut": "Ideal",
+   "depth": 62.4,
+   "table": 57.0,
+   "x": 6.74,
+   "y": 6.82,
+   "z": 4.23
+  },
+  "linear": 8183.27279356701,
+  "log_target": 7849.40635392142,
+  "logistic": 0.999999975840671
+ },
+ {
+  "input": {
+   "carat": 0.7,
+   "clarity": "VS2",
+   "color": "D",
+   "cut": "Good",
+   "depth": 63.9,
+   "table": 58.0,
+   "x": 5.58,
+   "y": 5.62,
+   "z": 3.58
+  },
+  "linear": 3524.21325723712,
+  "log_target": 2916.56017983618,
+  "logistic": 0.819098405030141
+ },
+ {
+  "input": {
+   "carat": 0.41,
+   "clarity": "SI2",
+   "color": "E",
+   "cut": "Ideal",
+   "depth": 61.9,
+   "table": 57.0,
+   "x": 4.76,
+   "y": 4.8,
+   "z": 2.96
+  },
+  "linear": -224.281506259543,
+  "log_target": 805.282030131558,
+  "logistic": 1.07737487399111e-05
+ },
+ {
+  "input": {
+   "carat": 0.57,
+   "clarity": "IF",
+   "color": "F",
+   "cut": "Ideal",
+   "depth": 61.3,
+   "table": 56.0,
+   "x": 5.32,
+   "y": 5.36,
+   "z": 3.28
+  },
+  "linear": 3638.2064327477,
+  "log_target": 2713.70006061855,
+  "logistic": 0.703979415167881
+ },
+ {
+  "input": {
+   "carat": 1.02,
+   "clarity": "SI1",
+   "color": "I",
+   "cut": "Good",
+   "depth": 64.2,
+   "table": 53.0,
+   "x": 6.3,
+   "y": 6.26,
+   "z": 4.03
+  },
+  "linear": 4433.69985160734,
+  "log_target": 3318.60265019043,
+  "logistic": 0.9980099862533
+ },
+ {
+  "input": {
+   "carat": 0.42,
+   "clarity": "VS2",
+   "color": "D",
+   "cut": "Ideal",
+   "depth": 61.8,
+   "table": 56.0,
+   "x": 4.84,
+   "y": 4.8,
+   "z": 2.98
+  },
+  "linear": 1611.52680944647,
+  "log_target": 1270.67513399018,
+  "logistic": 0.000695459620335674
+ },
+ {
+  "input": {
+   "carat": 0.71,
+   "clarity": "SI1",
+   "color": "D",
+   "cut": "Ideal",
+   "depth": 61.4,
+   "table": 55.0,
+   "x": 5.78,
+   "y": 5.82,
+   "z": 3.56
+  },
+  "linear": 3347.50441327856,
+  "log_target": 2939.99854105067,
+  "logistic": 0.929430016138716
+ }
+]
